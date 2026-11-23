@@ -1,11 +1,13 @@
 import json
+import sys
 import unittest
 from pathlib import Path
 
-from agent_local import LocalAgent
-
-
 ROOT = Path(__file__).parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from agent_local import LocalAgent
 
 
 class LocalAgentTests(unittest.TestCase):

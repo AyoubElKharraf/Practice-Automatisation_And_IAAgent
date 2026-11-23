@@ -90,6 +90,23 @@ def create_agent_react():
     return agent_executor
 
 
+def format_agent_output(output) -> str:
+    """Extrait un texte propre si le modèle retourne une liste de blocs ou un dictionnaire."""
+    if isinstance(output, str):
+        return output
+    if isinstance(output, list):
+        texts = []
+        for item in output:
+            if isinstance(item, dict) and "text" in item:
+                texts.append(str(item["text"]))
+            elif hasattr(item, "text"):
+                texts.append(str(item.text))
+            else:
+                texts.append(str(item))
+        return " ".join(texts)
+    return str(output)
+
+
 def run_partie5_and_6():
     print("=" * 70)
     print("Parties 5 et 6 : Agent ReAct avec Mémoire et Outils")
@@ -106,13 +123,13 @@ def run_partie5_and_6():
     q16 = "Calcule 12 + 8"
     print(f"\n>>> Question 16 : {q16}")
     res16 = executor.invoke({"input": q16})
-    print(f"RÉPONSE FINALE : {res16['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res16['output'])}")
 
     # 17. Question nécessitant la mémoire
     q17 = "Rappelle-moi le calcul précédent et son résultat."
     print(f"\n>>> Question 17 : {q17}")
     res17 = executor.invoke({"input": q17})
-    print(f"RÉPONSE FINALE : {res17['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res17['output'])}")
 
     # --- PARTIE 6 ---
     print("\n" + "#" * 60)
@@ -123,7 +140,7 @@ def run_partie5_and_6():
     q18 = "Convertis 25°C en Fahrenheit."
     print(f"\n>>> Question 18 : {q18}")
     res18 = executor.invoke({"input": q18})
-    print(f"RÉPONSE FINALE : {res18['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res18['output'])}")
 
     # 19. Série de trois questions liées
     print("\n--- Question 19 : Série de 3 questions contextuelles liées ---")
@@ -131,23 +148,23 @@ def run_partie5_and_6():
     q19_1 = "J'ai un projet de recherche en robotique qui s'appelle RoboPulse."
     print(f"\n>>> Q19.1 : {q19_1}")
     res19_1 = executor.invoke({"input": q19_1})
-    print(f"RÉPONSE FINALE : {res19_1['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res19_1['output'])}")
 
     q19_2 = "Ce projet a débuté il y a 3 ans et a une équipe de 4 ingénieurs."
     print(f"\n>>> Q19.2 : {q19_2}")
     res19_2 = executor.invoke({"input": q19_2})
-    print(f"RÉPONSE FINALE : {res19_2['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res19_2['output'])}")
 
     q19_3 = "Résume-moi les informations de mon projet que je viens de te donner."
     print(f"\n>>> Q19.3 : {q19_3}")
     res19_3 = executor.invoke({"input": q19_3})
-    print(f"RÉPONSE FINALE : {res19_3['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res19_3['output'])}")
 
     # 20. Combinaison de plusieurs Tools dans une seule instruction
     q20 = "Calcule 5 + 7 puis convertis le résultat en Fahrenheit si c'était une température en Celsius."
     print(f"\n>>> Question 20 : {q20}")
     res20 = executor.invoke({"input": q20})
-    print(f"RÉPONSE FINALE : {res20['output']}")
+    print(f"RÉPONSE FINALE : {format_agent_output(res20['output'])}")
 
 if __name__ == "__main__":
     run_partie5_and_6()

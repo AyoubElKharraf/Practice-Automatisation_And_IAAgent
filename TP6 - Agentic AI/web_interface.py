@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from partie5_6_agent import create_agent_react
+from partie5_6_agent import create_agent_react, format_agent_output
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -123,7 +123,8 @@ def run_script(title: str, script: str) -> dict[str, object]:
 
 
 def run_all() -> list[dict[str, object]]:
-    with ThreadPoolExecutor(max_workers=len(SCRIPTS)) as executor:
+    # Limiter à 2 workers pour respecter le rate limit de Coarena (2 requêtes simultanées)
+    with ThreadPoolExecutor(max_workers=2) as executor:
         futures = [
             executor.submit(run_script, title, script)
             for title, script in SCRIPTS
@@ -143,7 +144,8 @@ def chat_with_agent(message: str) -> str:
         raise ValueError("Le message ne peut pas être vide.")
     try:
         with CHAT_LOCK:
-            result = get_chat_agent().invoke({"input": message.strip()})
+            agent = get_chat_agent()
+            result = agent.invoke({"input": message.strip()})
     except Exception as error:
         if is_rate_limit_error(str(error)) or type(error).__name__ == "RateLimitError":
             raise RateLimitExceeded(rate_limit_message()) from error
@@ -152,7 +154,7 @@ def chat_with_agent(message: str) -> str:
         if is_model_permission_error(str(error)):
             raise ModelNotAllowed(model_permission_message()) from error
         raise
-    return str(result["output"])
+    return format_agent_output(result["output"])
 
 
 PAGE = r"""<!doctype html>

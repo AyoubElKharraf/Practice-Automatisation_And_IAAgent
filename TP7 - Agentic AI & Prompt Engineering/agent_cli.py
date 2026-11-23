@@ -4,8 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 import argparse
+import sys
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from agent_local import LocalAgent
+from coarena_agent import CoarenaAgent
 from env_loader import load_dotenv
 from gemini_agent import GeminiAgent
 from groq_agent import GroqAgent
@@ -50,6 +56,11 @@ def run() -> None:
         help="Utiliser explicitement le moteur local sans API",
     )
     backend.add_argument(
+        "--coarena",
+        action="store_true",
+        help="Utiliser Coarena (API gratuite) au lieu du moteur local",
+    )
+    backend.add_argument(
         "--groq",
         action="store_true",
         help="Utiliser Groq au lieu du moteur local",
@@ -72,7 +83,9 @@ def run() -> None:
     args = parser.parse_args()
     knowledge_base = Path(__file__).parent / "knowledge_base"
     try:
-        if args.groq:
+        if args.coarena:
+            agent = CoarenaAgent(knowledge_base)
+        elif args.groq:
             agent = GroqAgent(knowledge_base)
         elif args.gemini:
             agent = GeminiAgent(knowledge_base)
@@ -80,6 +93,9 @@ def run() -> None:
             agent = OpenAIAgent(knowledge_base)
         elif args.openrouter:
             agent = OpenRouterAgent(knowledge_base)
+        elif os.environ.get("COARENA_API_KEY"):
+            # Si COARENA_API_KEY est configurée dans .env, utiliser Coarena par défaut
+            agent = CoarenaAgent(knowledge_base)
         else:
             agent = LocalAgent(knowledge_base)
     except RuntimeError as error:

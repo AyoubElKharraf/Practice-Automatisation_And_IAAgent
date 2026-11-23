@@ -125,7 +125,8 @@ class LocalAgent:
         if any(word in normalized for word in (
             "explique", "notion", "cours", "agent ia", "prompt", "theme",
             "aborde", "module", "memoire", "conversationnelle", "mission",
-            "concept", "assistant ia", "fonction",
+            "concept", "assistant ia", "fonction", "objectif", "tp", "livrable",
+            "consigne", "document", "fichier", "extraire",
         )):
             categories.append("pédagogique")
         if any(word in normalized for word in ("inscription", "seance", "séance", "maintenue", "calendrier", "salle")):
