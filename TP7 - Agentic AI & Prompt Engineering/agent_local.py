@@ -126,7 +126,7 @@ class LocalAgent:
             "explique", "notion", "cours", "agent ia", "prompt", "theme",
             "aborde", "module", "memoire", "conversationnelle", "mission",
             "concept", "assistant ia", "fonction", "objectif", "tp", "livrable",
-            "consigne", "document", "fichier", "extraire",
+            "consigne", "document", "fichier", "extraire", "rapport",
         )):
             categories.append("pédagogique")
         if any(word in normalized for word in ("inscription", "seance", "séance", "maintenue", "calendrier", "salle")):

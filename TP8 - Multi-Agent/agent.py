@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.request
 import urllib.error
 from typing import Any
@@ -67,19 +68,25 @@ class MultiToolAgent:
             ]
         }).encode("utf-8")
 
-        req = urllib.request.Request(
-            endpoint,
-            data=payload,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json"
-            },
-            method="POST"
-        )
-
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"]
+        for attempt in range(4):
+            req = urllib.request.Request(
+                endpoint,
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json"
+                },
+                method="POST"
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    return data["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and attempt < 3:
+                    time.sleep(15 * (attempt + 1))
+                    continue
+                raise
 
     def _deterministic_plan_and_solve(self, request: str) -> dict[str, Any] | None:
         """
@@ -262,9 +269,13 @@ class MultiToolAgent:
 
         # Demande portant sur un cours inconnu
         if any(k in clean for k in ["combien", "cours", "heure"]):
-            # Extraire le nom probable
-            words = request.split()
-            cand = words[-1] if words else "Inconnu"
+            # Extraire le nom probable en retirant la ponctuation finale
+            match_cours = re.search(r"cours\s+([A-Za-z0-9À-ÿ _-]+)", request, re.IGNORECASE)
+            if match_cours:
+                cand = match_cours.group(1).strip(" ?!.,;:")
+            else:
+                words = [w.strip(" ?!.,;:") for w in request.split() if w.strip(" ?!.,;:")]
+                cand = words[-1] if words else "Inconnu"
             res = self.catalog.execute("Course_Search", course_name=cand)
             intermediate_steps.append({
                 "iteration": 1,
@@ -302,13 +313,18 @@ class MultiToolAgent:
             try:
                 system_prompt = (
                     "Tu es un Agent Intelligent Multi-Outils pour la gestion d'un Master.\n"
+                    "Tu as un accès direct à la base de données interne des cours du Master "
+                    "(notamment AI Agentic, Machine Learning, Deep Learning) et à l'emploi du temps (Monday/Lundi, Tuesday/Mardi) via tes outils.\n"
                     "Tu disposes du catalogue d'outils suivant :\n"
                     f"{self.catalog.get_prompt_description()}\n\n"
                     "Règles d'action ReAct :\n"
-                    "1. Analyse la demande.\n"
+                    "1. Analyse la demande et utilise tes outils avant de conclure. "
+                    "Ne demande JAMAIS à l'utilisateur la liste des cours ou les jours pour un rapport global ou un calcul sur les cours du Master : "
+                    "tu peux appeler directement ACTION: Report_Generator {} (sans arguments obligatoires) ou appeler Course_Search / Schedule_Checker.\n"
                     "2. Si tu dois appeler un outil, réponds UNIQUEMENT sous la forme :\n"
                     "ACTION: Nom_De_L_Outil {\"param\": \"valeur\"}\n"
-                    "3. Dès que tu as les éléments pour répondre, formule ta réponse finale commençant par :\n"
+                    "3. Si un cours demandé n'existe pas (Course_Search retourne success=false), explique clairement qu'il est introuvable sans inventer de données.\n"
+                    "4. Dès que tu as les résultats d'outils nécessaires, formule ta réponse finale commençant par :\n"
                     "REPONSE_FINALE: <ta réponse synthétique, claire et précise en français>."
                 )
 
