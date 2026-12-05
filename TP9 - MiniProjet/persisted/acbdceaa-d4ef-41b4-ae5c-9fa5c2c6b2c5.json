@@ -1,0 +1,167 @@
+{
+  "session_id": "acbdceaa-d4ef-41b4-ae5c-9fa5c2c6b2c5",
+  "request": "Comparez toutes les sources",
+  "tasks": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "DONE"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "SKIPPED"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "SKIPPED"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "SKIPPED"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  },
+  "intent": {
+    "documents": true,
+    "planning": false,
+    "ocr": false,
+    "sensor": false,
+    "complete_report": true,
+    "supported": true,
+    "executed_tasks": [
+      "Document Agent"
+    ]
+  },
+  "orchestration": {
+    "framework": "LangGraph",
+    "pattern": "Supervisor / Manager-Workers",
+    "parallel_workers": [
+      "Document Agent"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "documents",
+      "evidence": {
+        "success": true,
+        "classification": {
+          "categorie": "autre",
+          "intention": "Comparez toutes les sources",
+          "priorite": "basse",
+          "mode": "few-shot"
+        },
+        "evidence": [],
+        "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+      }
+    },
+    {
+      "kind": "structured_schedule",
+      "evidence": {}
+    },
+    {
+      "kind": "ocr",
+      "evidence": {}
+    },
+    {
+      "kind": "sensors",
+      "evidence": {}
+    },
+    {
+      "kind": "validation",
+      "evidence": {
+        "success": true,
+        "contradictions": [],
+        "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+        "proof_status": "PROVISoire"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "509e4a56-151d-4045-aff6-ec05c02a3cd7",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "acbdceaa-d4ef-41b4-ae5c-9fa5c2c6b2c5",
+      "correlation_id": "9ea51d83-53d7-4e54-9406-d225497b816d",
+      "content": {
+        "task": "search_documents",
+        "query": "Comparez toutes les sources",
+        "version_required": true,
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:21:17+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "9b46763c-85df-4cc5-ad26-4def6045a670",
+      "sender": "Document Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "acbdceaa-d4ef-41b4-ae5c-9fa5c2c6b2c5",
+      "correlation_id": "9ea51d83-53d7-4e54-9406-d225497b816d",
+      "content": {
+        "task_status": "DONE",
+        "artifacts": {
+          "success": true,
+          "classification": {
+            "categorie": "autre",
+            "intention": "Comparez toutes les sources",
+            "priorite": "basse",
+            "mode": "few-shot"
+          },
+          "evidence": [],
+          "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+        }
+      },
+      "timestamp": "2026-12-05T17:21:17+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "3a910908-3f3f-4574-877d-2e3244bfca3a",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "acbdceaa-d4ef-41b4-ae5c-9fa5c2c6b2c5",
+      "correlation_id": "82c7a595-ea37-4133-8cac-a90dbf41ea35",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-05T17:21:17+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "ccacd2a8-6754-4fc2-8ed4-c3a985c02dfa",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "acbdceaa-d4ef-41b4-ae5c-9fa5c2c6b2c5",
+      "correlation_id": "82c7a595-ea37-4133-8cac-a90dbf41ea35",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISoire"
+        }
+      },
+      "timestamp": "2026-12-05T17:21:17+00:00",
+      "status": "OK"
+    }
+  ],
+  "contradictions": [],
+  "final_report": "# Rapport pédagogique — Mini Projet TP9\n\n- Session: `acbdceaa-d4ef-41b4-ae5c-9fa5c2c6b2c5`\n- Demande: Comparez toutes les sources\n- Organisation: superviseur centralisé, agents spécialisés\n\n## 1. Volumes horaires\n- **Total: 0 h**\n\n## 2. Conflits dans la source structurée TP8\n- Monday: aucun conflit\n- Tuesday: aucun conflit\n\n## 3. Planning provisoire OCR\n- Image/annexe non fournie.\n\n## 4. Contradictions\n- Aucun écart vérifiable sans planning OCR fiable.\n\n## 5. Mesures de salle\n- Constats: []\n- Horodatage/source: None / None\n- Aucune commande physique.\n\n## 6. Décisions en attente\n- Validation humaine obligatoire avant toute modification du planning officiel.\n- Une notification réelle et une action administrative restent désactivées.\n\n## 7. Preuves\n- Messages inter-agents: 0\n- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image OCR uploadée ou absente."
+}

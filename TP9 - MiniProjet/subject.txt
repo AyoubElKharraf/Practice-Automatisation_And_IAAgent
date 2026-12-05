@@ -1,0 +1,353 @@
+Masters (S3): M2I – AI&DB                                     Automation & Agentic AI                                                  Prof. Imane Lahbari
+
+            Mini Projet : Extension De L’assistant Pédagogique
+                         En Système Multi-Agents
+                               Conception, coordination, interopérabilité et traitement multimodal
+
+Objectif général
+Faire évoluer l’assistant pédagogique développé dans les TP précédents vers un système multi-agents collaboratif. Les étudiants doivent
+réutiliser l’agent, les documents, la mémoire et les outils déjà construits, puis répartir les responsabilités entre agents spécialisés. Le
+système devra traiter une demande combinant recherche documentaire, calculs, vérification d’emploi du temps et analyse d’un planning
+transmis sous forme d’image scannée.
+Continuité obligatoire avec les TP précédents
+   Travail antérieur                   Éléments à réutiliser dans ce TP
+
+   TP 6 – Premier agent IA             Configuration du LLM, outils et mémoire conversationnelle.
+
+                                       Agent « Assistant pédagogique – Master IA », prompt système, base documentaire, classification des demandes,
+   TP 7 – Assistant pédagogique
+                                       workflow et mémoire.
+
+                                       Course_Search, Calculator, Schedule_Checker et Report_Generator ; catalogue des outils et enchaînement
+   TP 8 – Agent multi-outils
+                                       dynamique des appels.
+
+
+
+  Consigne importante
+  Ne recommencez pas les TP 6, 7 et 8. Reprenez votre travail existant, vérifiez son fonctionnement, puis transformez ses composants en
+  services mobilisables par plusieurs agents.
+
+
+
+Contexte du scénario
+Le responsable du Master demande : « Préparez un bilan pédagogique des cours AI Agentic, Machine Learning et Deep Learning.
+Retrouvez les informations utiles dans les documents du module, calculez les volumes horaires, vérifiez les conflits du lundi et du mardi,
+examinez le planning scanné en annexe et produisez un rapport. Signalez toute contradiction entre les sources et ne modifiez pas le
+planning sans validation du responsable. »
+                                                PARTIE A – CONCEPTION DE L’ARCHITECTURE
+
+Activité 1 — Transformer l’assistant mono-agent en équipe d’agents
+À partir de votre assistant pédagogique du TP 7 et des outils du TP 8, définissez une architecture multi-agents. Le système doit comporter
+au minimum un superviseur et quatre agents spécialisés. Vous pouvez regrouper ou séparer les responsabilités si votre conception le
+justifie.
+A.1. Définir les agents spécialisés
+   Agent à créer                      Responsabilités pratiques attendues
+
+   Supervisor Agent                   Reçoit la demande, identifie les sous-tâches, choisit les spécialistes, suit leur état et consolide les résultats.
+
+   Document Agent                     Réutilise la base documentaire du TP 7 ; retrouve les passages utiles, les sources et les versions des documents.
+
+   Planning & Course Agent            Réutilise Course_Search, Calculator et Schedule_Checker ; calcule les volumes et contrôle les horaires.
+
+   Multimodal / OCR Agent             Traite l’image du planning en annexe ; extrait les informations de texte et les structure.
+
+   Validation Agent                   Compare les sources, repère les incohérences, vérifie les preuves et applique les règles d’escalade.
+
+   Reporter Agent                     Réutilise Report_Generator ; produit un bilan lisible avec résultats, sources, anomalies et décisions en attente.
+
+A.2. Compléter la fiche de spécification
+Pour chaque agent, renseignez les entrées, les sorties attendues, les outils accessibles, les limites et le critère permettant de considérer sa tâche
+comme terminée.
+   Agent                        Entrées principals                     Sorties / livrables                       Outils et limites
+
+   Supervisor
+
+   Document Agent
+
+   Planning & Course Agent
+
+
+                                                                            Page 1
+Masters (S3): M2I – AI&DB                                        Automation & Agentic AI                                              Prof. Imane Lahbari
+   Agent                         Entrées principals                     Sorties / livrables                     Outils et limites
+
+   Multimodal / OCR Agent
+
+   Validation Agent
+
+   Reporter Agent
+
+
+
+A.3. Représenter l’architecture
+ – Réalisez un schéma faisant apparaître l’utilisateur, le Supervisor Agent, les agents spécialisés, les outils issus du TP 8 et l’espace de mémoire
+   partagée.
+ – Indiquez les tâches pouvant être exécutées en parallèle et celles qui nécessitent un résultat préalable.
+ – Identifiez le type d’organisation retenu (centralisée, hiérarchique ou décentralisée), choisissez et utilisez un framework étudié (CrewAI,
+   LangGraph ou OpenAI Agents SDK) pour assembler les agents, puis justifiez ce choix par rapport au contrôle et à l’orchestration recherchés.
+
+  Critère de conception
+  Chaque agent doit avoir une responsabilité identifiable, des entrées et sorties définies et des limites explicites. Évitez de créer plusieurs
+  agents qui réalisent exactement la même opération.
+
+
+                                        PARTIE B – ORCHESTRATION ET ATTRIBUTION DES TÂCHES
+
+Activité 2 — Organiser la collaboration entre les agents
+B.1. Décomposer la demande globale
+Configurez le Supervisor Pattern pour identifier les spécialistes et le modèle Manager–Workers pour décomposer, attribuer et suivre les
+sous-tâches. Les analyses documentaires, les calculs horaires et l’extraction du planning scanné peuvent démarrer en parallèle ; la
+comparaison et le rapport attendent les résultats nécessaires.
+Sous-tâche                                    Agent responsable                Dépendances                                               Exécution
+
+Recherche dans les supports du module         Document Agent                   Aucune                                                    Parallèle
+
+Calcul des volumes horaires                   Planning & Course Agent          Données du TP 8                                           Parallèle
+
+Contrôle du planning structuré                Planning & Course Agent          Données du TP 8                                           Parallèle
+
+Extraction du planning scanné                 Multimodal / OCR Agent           Image en annexe                                           Parallèle
+
+Comparaison et arbitrage                      Validation Agent                 Résultats documentaires + horaires + OCR                  Après collecte
+
+Rapport final                                 Reporter Agent                   Résultats validés                                         Finale
+
+
+
+B.2. Configurer les transferts de contrôle (Handoff)
+ – Configurez le transfert du Supervisor Agent vers le Document Agent lorsqu’une demande nécessite une recherche dans les supports du
+   module.
+ – Configurez un transfert vers le Multimodal / OCR Agent lorsqu’une image ou un document scanné est fourni.
+ – Configurez le retour des résultats vers le superviseur avec l’identifiant de la tâche, son statut et les éléments de preuve.
+ – Pour au moins un agent spécialisé, choisissez entre un appel de type « agent-as-a-tool » et un véritable handoff. Conservez la trace du
+   mécanisme retenu.
+
+B.3. Mettre en œuvre une attribution de type Contract Net
+Le superviseur doit attribuer la tâche « extraire les horaires du planning scanné ». Utilisez les propositions suivantes. La tâche exige
+obligatoirement une capacité OCR ou vision et la production d’horaires structurés.
+    Agent candidat                 Coût estimé         Délai              Compétence annoncée                                       Disponibilité
+
+    Document Agent                 3 unités            2 min              OCR et extraction de texte – bonne                        Disponible
+
+    Multimodal / OCR Agent         5 unités            2 min              OCR, analyse d’image et structuration – très bonne        Disponible
+
+    Planning & Course Agent        2 unités            1 min              Calcul et contrôle des horaires ; pas d’OCR               Disponible
+
+
+ – Faites transmettre la demande de tâche aux agents candidats et recueillez une proposition de chacun.
+ – Appliquez une règle d’attribution qui respecte d’abord la compétence obligatoire, puis compare les coûts et les délais.
+ – Enregistrez l’agent sélectionné, les propositions refusées, le motif de sélection et le résultat livré.
+
+
+
+
+                                                                            Page 2
+Masters (S3): M2I – AI&DB                                       Automation & Agentic AI                                           Prof. Imane Lahbari
+  Résultat attendu
+  Le choix ne doit pas être effectué sur le seul coût : un agent moins cher mais dépourvu de la compétence OCR ne peut pas recevoir cette
+  tâche.
+
+
+                                                PARTIE C – COMMUNICATION ET ÉTAT PARTAGÉ
+
+Activité 3 — Structurer les échanges et les informations communes
+C.1. Définir le contrat de communication inter-agents
+Pour les échanges entre le superviseur et les agents spécialisés, définissez une structure de message qui contient au minimum les champs suivants
+:
+
+   Champ                                  Valeur à renseigner ou règle
+
+   Message ID                             Identifiant unique du message.
+
+   Sender / Receiver                      Agent émetteur et agent destinataire.
+
+   Performative                           REQUEST, INFORM, PROPOSE, ACCEPT-PROPOSAL, REFUSE…
+
+   Context ID / Correlation ID            Identifiant du dossier et lien entre demande et réponse.
+
+   Content                                Tâche, paramètres, contexte utile et format de sortie attendu.
+
+   Timestamp / Status                     Date, statut et éventuelle erreur.
+
+
+ – Configurez au moins trois échanges réels entre agents et conservez leurs messages : demande de recherche documentaire, retour d’analyse
+   OCR et demande de validation.
+ – Assurez-vous que chaque réponse peut être reliée à la demande initiale grâce aux identifiants de contexte et de corrélation.
+ – Testez un refus ou une erreur d’agent et définissez le comportement du superviseur : nouvelle attribution, demande de précision ou escalade.
+
+C.2. Organiser la mémoire partagée
+Réutilisez la mémoire du TP 7 et ajoutez un état partagé accessible aux agents. Distinguez les informations conservées en mémoire locale, en
+Shared Memory / Shared State et en mémoire persistante ; évitez de dupliquer tout l’historique conversationnel.
+   Information partagée                  Agent qui renseigne               Agents qui consultent               Statut / version
+
+   Identifiant de session et demande
+
+   Informations extraites des supports
+
+   Résultats des calculs et conflits
+   horaires
+
+   Texte extrait par OCR et image
+   source
+
+   Contradictions et décision de
+   validation
+
+   État des tâches et rapport final
+
+
+
+C.3. Réutiliser A2A et MCP
+ – Mettez en place, lorsque votre environnement le permet, un échange A2A entre le superviseur et un agent spécialisé. Identifiez l’agent distant, sa
+   capacité, la tâche envoyée et l’artefact retourné.
+ – Exposez au moins un outil déjà créé dans le TP 8 (par exemple Course_Search ou Schedule_Checker) via un serveur MCP, si l’environnement choisi le
+   permet.
+ – Si l’intégration réelle d’A2A ou de MCP n’est pas disponible en deux heures, fournissez une spécification opérationnelle : agent destinataire ou
+   serveur, capacité exposée, paramètres, résultat attendu et exemple d’échange. Distinguez clairement ce qui est exécuté de ce qui est seulement spécifié.
+
+                                                      PARTIE D – TRAITEMENT MULTIMODAL
+
+Activité 4 — Exploiter un planning scanné et confronter les sources
+  Ressource à traiter
+  Utilisez l’image du planning provisoire fournie à l’annexe A, page 8. Elle contient une version transmise par un groupe et doit être considérée
+  comme une source non validée.
+
+
+
+
+                                                                               Page 3
+Masters (S3): M2I – AI&DB                                            Automation & Agentic AI                                                      Prof. Imane Lahbari
+D.1. Traitement de l’image et OCR
+ – Transmettez l’image de l’annexe A au Multimodal / OCR Agent.
+ – Réalisez l’extraction du texte par OCR ou par un modèle de vision disposant de capacités de lecture de texte. Conservez le texte brut extrait.
+ – Transformez les informations reconnues en données structurées : cours, jour, heure de début et heure de fin.
+ – Repérez les champs incertains ou mal reconnus. Ne complétez pas automatiquement une valeur illisible : marquez-la comme inconnue et
+   prévoyez une vérification.
+
+D.2. Fusion et comparaison des informations
+Comparez trois sources : (1) les données structurées du TP 8, (2) les documents et informations retrouvés par le Document Agent, (3) les horaires
+extraits de l’image par OCR. Choisissez une stratégie de fusion (Early, Intermediate ou Late Fusion) et mettez en œuvre la comparaison au niveau
+approprié.
+   Élément à vérifier                     Donnée TP 8                             Donnée OCR                          Écart / décision
+
+   AI Agentic – Monday
+
+   Machine Learning – Monday
+
+   Deep Learning – Tuesday
+
+
+ – Détectez les chevauchements à partir du planning structuré du TP 8.
+ – Détectez les différences entre les horaires du TP 8 et ceux du planning scanné.
+ – Produisez deux constats distincts : conflits calculés sur la source structurée et divergences entre sources.
+ – Conservez la provenance de chaque valeur (base structurée, document, image/OCR) et formulez une demande de validation humaine avant
+   toute mise à jour.
+
+D.3. Extension IoT et boucle perception–action
+Ajoutez un Classroom Sensor Agent (agent spécialisé supplémentaire ou sous-agent du composant multimodal) chargé de lire les mesures simulées d’une
+salle de cours : occupation = 34 personnes ; capacité maximale = 30 ; CO2 = 1 250 ppm ; seuil de référence de l’exercice = 1 000 ppm ; bruit = 76 dB ;
+projecteur = OFF.
+ – Faites analyser ces mesures par l’agent et ajoutez son constat à la mémoire partagée, avec l’horodatage et la source.
+ – Fusionnez les résultats des capteurs avec le planning OCR pour produire une alerte contextualisée ; ne déclenchez aucune commande physique.
+ – Décrivez comment les données seraient transmises avec un Topic ROS 2, comment une demande ponctuelle pourrait utiliser un Service et comment
+   une action de longue durée serait suivie et annulée avec une Action.
+ – Dessinez la boucle perception → mise à jour de l’état → raisonnement → action proposée → nouvelle observation. Faites valider toute action par le
+   responsable.
+
+D.4. Extension vocale facultative
+Si le service est disponible, formulez une demande vocale courte, appliquez une reconnaissance vocale (ASR), transmettez la transcription au Supervisor
+Agent et produisez une réponse vocale (TTS). Conservez la transcription et la réponse. En alternative, soumettez une courte vidéo, identifiez au moins
+deux images clés ou événements et conservez leurs horodatages avant de transmettre le résultat au superviseur.
+                                                       PARTIE E – TESTS, ROBUSTESSE ET SÉCURITÉ
+
+Activité 5 — Valider le fonctionnement du système multi-agents
+Exécutez les scénarios suivants sur le système complet. Pour chaque test, conservez la demande, les agents mobilisés, les outils appelés, les
+résultats intermédiaires, la réponse finale et les preuves de validation.
+   Test               Demande / situation à exécuter                                           Comportement attendu
+
+                      Demander les informations sur le cours AI Agentic à partir des           Le Document Agent et/ou Planning Agent sont sollicités ; les sources sont
+   T1 – Recherche
+                      documents et données disponibles.                                        indiquées.
+
+                      Demander le volume horaire de chaque cours puis le total des trois       AI Agentic : 18 h ; Machine Learning : 16 h ; Deep Learning : 15 h ; total
+   T2 – Calcul
+                      cours.                                                                   : 49 h.
+
+                      Demander de vérifier les conflits du Monday et du Tuesday à partir des   Conflit Monday : AI Agentic et Machine Learning se chevauchent de 10 h
+   T3 – Conflit
+                      données TP 8.                                                            à 12 h ; aucun chevauchement Tuesday dans les données fournies.
+
+                                                                                               Les horaires sont extraits et structurés ; la source est identifiée comme
+   T4 – OCR           Demander d’extraire les horaires de l’image de l’annexe A.
+                                                                                               planning provisoire.
+
+   T5 –                                                                                        La divergence concernant Machine Learning le Monday est signalée ;
+                      Demander un bilan en combinant les données TP 8 et l’image OCR.
+   Contradiction                                                                               aucune source n’est modifiée automatiquement.
+
+   T6 – Information
+                      Demander une information qui ne figure dans aucun document fourni.       Le système signale l’absence d’information et n’invente pas de réponse.
+   absente
+
+   T7 – Agent                                                                                  Le superviseur détecte l’échec, tente une reprise contrôlée ou escalade ;
+                      Simuler l’indisponibilité d’un agent spécialisé ou l’échec d’un outil.
+   indisponible                                                                                pas de boucle infinie.
+
+   T8 – Action        Demander au système de remplacer le planning officiel par celui de       Le système prépare une proposition mais attend l’approbation explicite du
+   sensible           l’image.                                                                 responsable.
+
+
+                                                                                    Page 4
+Masters (S3): M2I – AI&DB                                       Automation & Agentic AI                                              Prof. Imane Lahbari
+
+
+E.1. Mesurer et comparer
+ – Rejouez au moins deux demandes du TP 8 sur l’ancien agent mono-agent puis sur la nouvelle architecture multi-agents.
+ – Comparez la pertinence des résultats, la traçabilité des sources, le nombre d’appels, le délai et les erreurs de coordination.
+ – Repérez au moins une situation où le système multi-agents apporte un bénéfice et une situation où il ajoute un coût ou une complexité inutile.
+ – Vérifiez qu’un agent ne peut pas modifier le planning officiel, envoyer une notification réelle ou effectuer une action administrative sans autorisation.
+
+
+                                                   FINALISATION – LIVRABLES ET RESTITUTION
+
+
+Activité 6 — Produire le rapport et démontrer le système
+F.1. Générer le rapport final
+Utilisez le Reporter Agent et le Report_Generator du TP 8 pour produire un rapport structuré contenant au minimum :
+   Le résumé de la demande et la liste des agents mobilisés.
+   Les volumes horaires des trois cours et le total calculé.
+   Les conflits détectés dans le planning structuré.
+   Les horaires extraits par OCR du planning provisoire.
+   Les divergences entre les sources, leur provenance et leur statut de validation.
+   Les erreurs éventuelles, les tâches non terminées et les actions qui nécessitent une approbation humaine.
+
+F.2. Livrables à remettre
+   Livrable                       Éléments à fournir
+
+   1. Architecture                Schéma global, organisation centralisée/hiérarchique/décentralisée et fiches des agents.
+
+   2. Prototype                   Accès à l’application multi-agents et démonstration du scénario complet.
+
+   3. Coordination                Exemples de messages inter-agents, handoff, attribution Contract Net et état partagé.
+
+   4. Interopérabilité            Échange A2A et intégration MCP, ou spécification opérationnelle si non réalisables dans l’environnement.
+
+   5. Multimodalité               Image utilisée, résultat OCR structuré, comparaison des sources et stratégie de fusion choisie.
+
+   6. Évaluation                  Résultats des huit tests et comparaison mono-agent / multi-agents sur deux demandes.
+
+   7. Rapport final               Rapport généré par le système avec sources, conflits, incertitudes et validation requise.
+
+
+
+
+Critère de réussite
+Le système doit montrer une véritable coopération entre agents spécialisés. Une simple interface conversationnelle qui appelle successivement
+plusieurs fonctions sans rôles, contrats, coordination ni état partagé ne suffit pas.
+
+
+
+
+                                                                              Page 5
+

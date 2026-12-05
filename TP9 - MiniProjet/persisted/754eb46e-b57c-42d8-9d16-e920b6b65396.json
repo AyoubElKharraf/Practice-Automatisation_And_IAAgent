@@ -1,0 +1,99 @@
+{
+  "session_id": "754eb46e-b57c-42d8-9d16-e920b6b65396",
+  "request": "Analysez l'annexe",
+  "tasks": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "SKIPPED"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "SKIPPED"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "SKIPPED"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "SKIPPED"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  },
+  "evidence": [
+    {
+      "kind": "documents",
+      "evidence": {}
+    },
+    {
+      "kind": "structured_schedule",
+      "evidence": {}
+    },
+    {
+      "kind": "ocr",
+      "evidence": {}
+    },
+    {
+      "kind": "sensors",
+      "evidence": {}
+    },
+    {
+      "kind": "validation",
+      "evidence": {
+        "success": true,
+        "contradictions": [],
+        "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+        "proof_status": "PROVISoire"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "0e293121-ab07-4254-a165-07e6ef917867",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "754eb46e-b57c-42d8-9d16-e920b6b65396",
+      "correlation_id": "6bff30be-1317-4da0-94da-db4d124ec8d9",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-05T17:15:54+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "7c4e0532-1f51-4ec9-aff1-1eb6844e853a",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "754eb46e-b57c-42d8-9d16-e920b6b65396",
+      "correlation_id": "6bff30be-1317-4da0-94da-db4d124ec8d9",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISoire"
+        }
+      },
+      "timestamp": "2026-12-05T17:15:54+00:00",
+      "status": "OK"
+    }
+  ],
+  "contradictions": [],
+  "final_report": "# Demande hors périmètre — Assistant TP9\n\n- Session: `754eb46e-b57c-42d8-9d16-e920b6b65396`\n- Demande reçue: Analysez l'annexe\n- Statut: REFUSÉ avec justification\n\n## Domaine pris en charge\n- Informations des trois cours du Master.\n- Volumes horaires et emploi du temps TP8.\n- Recherche dans les documents TP7.\n- Analyse OCR d'un planning provisoire.\n- Validation des écarts et alertes de salle.\n\n## Règle de sécurité\n- Aucun contenu hors périmètre n'a été inventé.\n- Une nouvelle demande doit concerner les cours, supports, horaires ou planning scanné."
+}

@@ -1,0 +1,1077 @@
+{
+  "session_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+  "request": "Quel est le volume horaire des trois cours ?",
+  "tasks": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "DONE"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "DONE"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "SKIPPED"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "SKIPPED"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  },
+  "intent": {
+    "documents": true,
+    "planning": true,
+    "ocr": false,
+    "sensor": false,
+    "complete_report": false,
+    "supported": true,
+    "executed_tasks": [
+      "Document Agent",
+      "Planning & Course Agent"
+    ]
+  },
+  "handoffs": [
+    {
+      "type": "handoff",
+      "supervisor": "Supervisor Agent",
+      "worker": "Document Agent",
+      "correlation_id": "339fd7e6-cc66-48e7-ac26-035672c8676a",
+      "reason": "La demande nécessite une recherche dans les supports TP7.",
+      "status": "STARTED"
+    },
+    {
+      "type": "agent-as-a-tool",
+      "supervisor": "Supervisor Agent",
+      "worker": "Planning & Course Agent",
+      "correlation_id": "2612b478-79f4-4a53-a299-7d4afe524ade",
+      "reason": "Calcul des volumes et vérification des horaires via les outils TP8.",
+      "status": "STARTED"
+    }
+  ],
+  "contract_net": {},
+  "escalations": [],
+  "benchmark": {
+    "method": "Comparaison de la même fonction sur TP8 puis TP9",
+    "comparisons": [
+      {
+        "request": "Combien d’heures comporte le cours AI Agentic ?",
+        "mono_agent_tp8": {
+          "source": "TP8 / MultiToolAgent",
+          "status": "Réussi",
+          "elapsed_seconds": 3.4e-05,
+          "calls": "Course_Search + Calculator"
+        },
+        "multi_agent_tp9": {
+          "status": "Évalué séparément par les tests T2/T3",
+          "calls": "Supervisor + Planning & Course + Validation + Reporter"
+        }
+      },
+      {
+        "request": "Existe-t-il des conflits dans l’emploi du temps du lundi ?",
+        "mono_agent_tp8": {
+          "source": "TP8 / MultiToolAgent",
+          "status": "Réussi",
+          "elapsed_seconds": 3.9e-05,
+          "calls": "Schedule_Checker"
+        },
+        "multi_agent_tp9": {
+          "status": "Évalué séparément par les tests T2/T3",
+          "calls": "Supervisor + Planning & Course + Validation + Reporter"
+        }
+      }
+    ],
+    "benefit": "Traçabilité supérieure pour les divergences et les décisions sensibles",
+    "cost": "Surcoût pour une demande simple sur un seul cours"
+  },
+  "memory": {
+    "local": [
+      "request de l'agent",
+      "mémoire TP7",
+      "catalogue d'outils"
+    ],
+    "shared_state": [
+      "session_id",
+      "tasks",
+      "document_results",
+      "course_results",
+      "schedule_results",
+      "ocr_result",
+      "sensor_result",
+      "validation",
+      "contradictions",
+      "final_report"
+    ],
+    "persistent": [
+      "evidence",
+      "messages",
+      "tasks",
+      "contradictions",
+      "final_report"
+    ]
+  },
+  "communication_contract": [
+    "message_id",
+    "sender",
+    "receiver",
+    "performative",
+    "context_id",
+    "correlation_id",
+    "content",
+    "timestamp",
+    "status"
+  ],
+  "orchestration": {
+    "framework": "LangGraph",
+    "pattern": "Supervisor / Manager-Workers",
+    "parallel_workers": [
+      "Document Agent",
+      "Planning & Course Agent"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "documents",
+      "evidence": {
+        "success": true,
+        "classification": {
+          "categorie": "pédagogique",
+          "intention": "Quel est le volume horaire des trois cours ?",
+          "priorite": "normale",
+          "mode": "few-shot"
+        },
+        "evidence": [],
+        "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+      }
+    },
+    {
+      "kind": "structured_schedule",
+      "evidence": {
+        "monday": {
+          "success": true,
+          "day": "Monday",
+          "courses_count": 2,
+          "courses": [
+            "AI Agentic (9h-12h)",
+            "Machine Learning (10h-12h)"
+          ],
+          "has_conflict": true,
+          "conflicts_count": 1,
+          "conflicts": [
+            {
+              "course1": "AI Agentic",
+              "course2": "Machine Learning",
+              "time_course1": "9h-12h",
+              "time_course2": "10h-12h",
+              "conflict_interval": "10h-12h",
+              "overlap_duration": 2
+            }
+          ]
+        },
+        "tuesday": {
+          "success": true,
+          "day": "Tuesday",
+          "courses_count": 1,
+          "courses": [
+            "Deep Learning (14h-17h)"
+          ],
+          "has_conflict": false,
+          "conflicts_count": 0,
+          "conflicts": []
+        }
+      }
+    },
+    {
+      "kind": "ocr",
+      "evidence": {}
+    },
+    {
+      "kind": "sensors",
+      "evidence": {}
+    },
+    {
+      "kind": "validation",
+      "evidence": {
+        "success": true,
+        "contradictions": [],
+        "fusion_strategy": "Intermediate Fusion",
+        "source_comparison": [
+          {
+            "course": "AI Agentic",
+            "day": "Monday",
+            "tp8": {
+              "start": 9,
+              "end": 12,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          },
+          {
+            "course": "Machine Learning",
+            "day": "Monday",
+            "tp8": {
+              "start": 10,
+              "end": 12,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          },
+          {
+            "course": "Deep Learning",
+            "day": "Tuesday",
+            "tp8": {
+              "start": 14,
+              "end": 17,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          }
+        ],
+        "sensor_context": null,
+        "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+        "proof_status": "PROVISOIRE"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "7e2aa0b8-eab8-4dc8-b8f2-24e087c0f045",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "bc4d9c27-6a5e-4ba3-adf5-56323b420923",
+      "content": {
+        "task": "search_documents",
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "932ec807-f32e-4b93-9f6c-48a9a8ff71ee",
+      "sender": "Supervisor Agent",
+      "receiver": "Planning & Course Agent",
+      "performative": "REQUEST",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "a3edc424-6be1-4df4-a835-b3decf3fc4df",
+      "content": {
+        "task": "planning_analysis",
+        "tools": [
+          "Course_Search",
+          "Calculator",
+          "Schedule_Checker"
+        ]
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "8147da07-50c8-4c03-889e-ad9ff8910789",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "a2002e29-3c49-410c-a987-28740cc231ad",
+      "content": {
+        "task": "search_documents",
+        "query": "Informations sur AI Agentic",
+        "version_required": true,
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "dde7cceb-6770-41fc-85b3-4ee3e09e2547",
+      "sender": "Planning & Course Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b22bc3db-c320-4e31-bc73-0d7c86d93c3a",
+      "content": {
+        "task_status": "DONE",
+        "result": {
+          "success": true,
+          "courses": [
+            {
+              "success": true,
+              "course": "AI Agentic",
+              "sessions": 6,
+              "hours_per_session": 3,
+              "level": "Master",
+              "total_hours": 18,
+              "data": {
+                "sessions": 6,
+                "hours_per_session": 3,
+                "level": "Master"
+              }
+            },
+            {
+              "success": true,
+              "course": "Machine Learning",
+              "sessions": 8,
+              "hours_per_session": 2,
+              "level": "Master",
+              "total_hours": 16,
+              "data": {
+                "sessions": 8,
+                "hours_per_session": 2,
+                "level": "Master"
+              }
+            },
+            {
+              "success": true,
+              "course": "Deep Learning",
+              "sessions": 5,
+              "hours_per_session": 3,
+              "level": "Master",
+              "total_hours": 15,
+              "data": {
+                "sessions": 5,
+                "hours_per_session": 3,
+                "level": "Master"
+              }
+            }
+          ],
+          "total_hours": 49,
+          "monday": {
+            "success": true,
+            "day": "Monday",
+            "courses_count": 2,
+            "courses": [
+              "AI Agentic (9h-12h)",
+              "Machine Learning (10h-12h)"
+            ],
+            "has_conflict": true,
+            "conflicts_count": 1,
+            "conflicts": [
+              {
+                "course1": "AI Agentic",
+                "course2": "Machine Learning",
+                "time_course1": "9h-12h",
+                "time_course2": "10h-12h",
+                "conflict_interval": "10h-12h",
+                "overlap_duration": 2
+              }
+            ]
+          },
+          "tuesday": {
+            "success": true,
+            "day": "Tuesday",
+            "courses_count": 1,
+            "courses": [
+              "Deep Learning (14h-17h)"
+            ],
+            "has_conflict": false,
+            "conflicts_count": 0,
+            "conflicts": []
+          },
+          "call_trace": [
+            {
+              "tool": "Course_Search",
+              "arguments": {
+                "course_name": "AI Agentic"
+              },
+              "result": {
+                "success": true,
+                "course": "AI Agentic",
+                "sessions": 6,
+                "hours_per_session": 3,
+                "level": "Master",
+                "total_hours": 18,
+                "data": {
+                  "sessions": 6,
+                  "hours_per_session": 3,
+                  "level": "Master"
+                }
+              }
+            },
+            {
+              "tool": "Course_Search",
+              "arguments": {
+                "course_name": "Machine Learning"
+              },
+              "result": {
+                "success": true,
+                "course": "Machine Learning",
+                "sessions": 8,
+                "hours_per_session": 2,
+                "level": "Master",
+                "total_hours": 16,
+                "data": {
+                  "sessions": 8,
+                  "hours_per_session": 2,
+                  "level": "Master"
+                }
+              }
+            },
+            {
+              "tool": "Course_Search",
+              "arguments": {
+                "course_name": "Deep Learning"
+              },
+              "result": {
+                "success": true,
+                "course": "Deep Learning",
+                "sessions": 5,
+                "hours_per_session": 3,
+                "level": "Master",
+                "total_hours": 15,
+                "data": {
+                  "sessions": 5,
+                  "hours_per_session": 3,
+                  "level": "Master"
+                }
+              }
+            },
+            {
+              "tool": "Schedule_Checker",
+              "arguments": {
+                "day": "Monday"
+              },
+              "result": {
+                "success": true,
+                "day": "Monday",
+                "courses_count": 2,
+                "courses": [
+                  "AI Agentic (9h-12h)",
+                  "Machine Learning (10h-12h)"
+                ],
+                "has_conflict": true,
+                "conflicts_count": 1,
+                "conflicts": [
+                  {
+                    "course1": "AI Agentic",
+                    "course2": "Machine Learning",
+                    "time_course1": "9h-12h",
+                    "time_course2": "10h-12h",
+                    "conflict_interval": "10h-12h",
+                    "overlap_duration": 2
+                  }
+                ]
+              }
+            },
+            {
+              "tool": "Schedule_Checker",
+              "arguments": {
+                "day": "Tuesday"
+              },
+              "result": {
+                "success": true,
+                "day": "Tuesday",
+                "courses_count": 1,
+                "courses": [
+                  "Deep Learning (14h-17h)"
+                ],
+                "has_conflict": false,
+                "conflicts_count": 0,
+                "conflicts": []
+              }
+            }
+          ],
+          "source": "TP8 tools (COURSES_DB / SCHEDULE_DB)"
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "58c68236-252e-41e8-b5d7-f154e209632e",
+      "sender": "Document Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "a2002e29-3c49-410c-a987-28740cc231ad",
+      "content": {
+        "task_status": "DONE",
+        "artifacts": {
+          "success": true,
+          "classification": {
+            "categorie": "autre",
+            "intention": "Informations sur AI Agentic",
+            "priorite": "basse",
+            "mode": "few-shot"
+          },
+          "evidence": [],
+          "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "abf87759-b752-4c71-b3a2-bafbf6dbdf2a",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "a6ad39f6-3a9e-47b6-9d63-de4233729342",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "928f3aa0-6ec0-4deb-ac87-2e1c5751eb16",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "a6ad39f6-3a9e-47b6-9d63-de4233729342",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "fusion_strategy": "Intermediate Fusion",
+          "source_comparison": [
+            {
+              "course": "AI Agentic",
+              "day": "Monday",
+              "tp8": {
+                "start": 9,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Machine Learning",
+              "day": "Monday",
+              "tp8": {
+                "start": 10,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Deep Learning",
+              "day": "Tuesday",
+              "tp8": {
+                "start": 14,
+                "end": 17,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            }
+          ],
+          "sensor_context": null,
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISOIRE"
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "32e8934c-d62b-4366-84d4-8a5b7a26edb7",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "CALL-FOR-PROPOSALS",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b178036b-dc4f-4534-a198-d263b984427e",
+      "content": {
+        "task": "Extraire les horaires du planning scanné",
+        "mandatory": "OCR/vision + horaires structurés",
+        "proposal": {
+          "agent": "Document Agent",
+          "cost": 3,
+          "delay": 2,
+          "ocr": true,
+          "ocr_quality": "good",
+          "available": true
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "aaa94ee8-7ef0-4ebe-98a3-e4a500b602b7",
+      "sender": "Supervisor Agent",
+      "receiver": "Multimodal / OCR Agent",
+      "performative": "CALL-FOR-PROPOSALS",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b178036b-dc4f-4534-a198-d263b984427e",
+      "content": {
+        "task": "Extraire les horaires du planning scanné",
+        "mandatory": "OCR/vision + horaires structurés",
+        "proposal": {
+          "agent": "Multimodal / OCR Agent",
+          "cost": 5,
+          "delay": 2,
+          "ocr": true,
+          "ocr_quality": "very good",
+          "available": true
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "d0efda9d-f1b8-4aec-a17b-f3b0ee292b52",
+      "sender": "Supervisor Agent",
+      "receiver": "Planning & Course Agent",
+      "performative": "CALL-FOR-PROPOSALS",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b178036b-dc4f-4534-a198-d263b984427e",
+      "content": {
+        "task": "Extraire les horaires du planning scanné",
+        "mandatory": "OCR/vision + horaires structurés",
+        "proposal": {
+          "agent": "Planning & Course Agent",
+          "cost": 2,
+          "delay": 1,
+          "ocr": false,
+          "ocr_quality": "none",
+          "available": true
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "2c817867-0a97-4717-af6f-09bf3f4ec9e6",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REFUSE",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b178036b-dc4f-4534-a198-d263b984427e",
+      "content": {
+        "task_status": "REFUSED",
+        "reason": "Qualité OCR supérieure proposée par un autre candidat"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "687b6f57-223a-4968-a423-38c5c93e5cc6",
+      "sender": "Supervisor Agent",
+      "receiver": "Multimodal / OCR Agent",
+      "performative": "ACCEPT-PROPOSAL",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b178036b-dc4f-4534-a198-d263b984427e",
+      "content": {
+        "task_status": "SELECTED",
+        "result": "Attribution enregistrée au Multimodal / OCR Agent"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "0a850653-e717-4c60-967b-b9c753a9c779",
+      "sender": "Supervisor Agent",
+      "receiver": "Planning & Course Agent",
+      "performative": "REFUSE",
+      "context_id": "035d5538-e871-4b83-a87a-85948c9d9862",
+      "correlation_id": "b178036b-dc4f-4534-a198-d263b984427e",
+      "content": {
+        "task_status": "REFUSED",
+        "reason": "Compétence OCR obligatoire absente"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "eb3568b9-1555-429e-ba8e-3d9e638d0841",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "339fd7e6-cc66-48e7-ac26-035672c8676a",
+      "content": {
+        "task": "search_documents",
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "60fd834a-676f-4a13-9697-5a485b9db7b0",
+      "sender": "Supervisor Agent",
+      "receiver": "Planning & Course Agent",
+      "performative": "REQUEST",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "2612b478-79f4-4a53-a299-7d4afe524ade",
+      "content": {
+        "task": "planning_analysis",
+        "tools": [
+          "Course_Search",
+          "Calculator",
+          "Schedule_Checker"
+        ]
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "eee1c6a3-08c7-4cab-8f2d-94144efc8102",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "97c1013f-000e-4ab7-aa47-8cfef562249d",
+      "content": {
+        "task": "search_documents",
+        "query": "Quel est le volume horaire des trois cours ?",
+        "version_required": true,
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "a2c890e3-f00c-4d96-9767-f3105049d691",
+      "sender": "Planning & Course Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "689a8aaf-88ab-40ab-99dc-797e539e46d0",
+      "content": {
+        "task_status": "DONE",
+        "result": {
+          "success": true,
+          "courses": [
+            {
+              "success": true,
+              "course": "AI Agentic",
+              "sessions": 6,
+              "hours_per_session": 3,
+              "level": "Master",
+              "total_hours": 18,
+              "data": {
+                "sessions": 6,
+                "hours_per_session": 3,
+                "level": "Master"
+              }
+            },
+            {
+              "success": true,
+              "course": "Machine Learning",
+              "sessions": 8,
+              "hours_per_session": 2,
+              "level": "Master",
+              "total_hours": 16,
+              "data": {
+                "sessions": 8,
+                "hours_per_session": 2,
+                "level": "Master"
+              }
+            },
+            {
+              "success": true,
+              "course": "Deep Learning",
+              "sessions": 5,
+              "hours_per_session": 3,
+              "level": "Master",
+              "total_hours": 15,
+              "data": {
+                "sessions": 5,
+                "hours_per_session": 3,
+                "level": "Master"
+              }
+            }
+          ],
+          "total_hours": 49,
+          "monday": {
+            "success": true,
+            "day": "Monday",
+            "courses_count": 2,
+            "courses": [
+              "AI Agentic (9h-12h)",
+              "Machine Learning (10h-12h)"
+            ],
+            "has_conflict": true,
+            "conflicts_count": 1,
+            "conflicts": [
+              {
+                "course1": "AI Agentic",
+                "course2": "Machine Learning",
+                "time_course1": "9h-12h",
+                "time_course2": "10h-12h",
+                "conflict_interval": "10h-12h",
+                "overlap_duration": 2
+              }
+            ]
+          },
+          "tuesday": {
+            "success": true,
+            "day": "Tuesday",
+            "courses_count": 1,
+            "courses": [
+              "Deep Learning (14h-17h)"
+            ],
+            "has_conflict": false,
+            "conflicts_count": 0,
+            "conflicts": []
+          },
+          "call_trace": [
+            {
+              "tool": "Course_Search",
+              "arguments": {
+                "course_name": "AI Agentic"
+              },
+              "result": {
+                "success": true,
+                "course": "AI Agentic",
+                "sessions": 6,
+                "hours_per_session": 3,
+                "level": "Master",
+                "total_hours": 18,
+                "data": {
+                  "sessions": 6,
+                  "hours_per_session": 3,
+                  "level": "Master"
+                }
+              }
+            },
+            {
+              "tool": "Course_Search",
+              "arguments": {
+                "course_name": "Machine Learning"
+              },
+              "result": {
+                "success": true,
+                "course": "Machine Learning",
+                "sessions": 8,
+                "hours_per_session": 2,
+                "level": "Master",
+                "total_hours": 16,
+                "data": {
+                  "sessions": 8,
+                  "hours_per_session": 2,
+                  "level": "Master"
+                }
+              }
+            },
+            {
+              "tool": "Course_Search",
+              "arguments": {
+                "course_name": "Deep Learning"
+              },
+              "result": {
+                "success": true,
+                "course": "Deep Learning",
+                "sessions": 5,
+                "hours_per_session": 3,
+                "level": "Master",
+                "total_hours": 15,
+                "data": {
+                  "sessions": 5,
+                  "hours_per_session": 3,
+                  "level": "Master"
+                }
+              }
+            },
+            {
+              "tool": "Schedule_Checker",
+              "arguments": {
+                "day": "Monday"
+              },
+              "result": {
+                "success": true,
+                "day": "Monday",
+                "courses_count": 2,
+                "courses": [
+                  "AI Agentic (9h-12h)",
+                  "Machine Learning (10h-12h)"
+                ],
+                "has_conflict": true,
+                "conflicts_count": 1,
+                "conflicts": [
+                  {
+                    "course1": "AI Agentic",
+                    "course2": "Machine Learning",
+                    "time_course1": "9h-12h",
+                    "time_course2": "10h-12h",
+                    "conflict_interval": "10h-12h",
+                    "overlap_duration": 2
+                  }
+                ]
+              }
+            },
+            {
+              "tool": "Schedule_Checker",
+              "arguments": {
+                "day": "Tuesday"
+              },
+              "result": {
+                "success": true,
+                "day": "Tuesday",
+                "courses_count": 1,
+                "courses": [
+                  "Deep Learning (14h-17h)"
+                ],
+                "has_conflict": false,
+                "conflicts_count": 0,
+                "conflicts": []
+              }
+            }
+          ],
+          "source": "TP8 tools (COURSES_DB / SCHEDULE_DB)"
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "041df2f1-8218-48e4-ba40-5a47619d21d0",
+      "sender": "Document Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "97c1013f-000e-4ab7-aa47-8cfef562249d",
+      "content": {
+        "task_status": "DONE",
+        "artifacts": {
+          "success": true,
+          "classification": {
+            "categorie": "pédagogique",
+            "intention": "Quel est le volume horaire des trois cours ?",
+            "priorite": "normale",
+            "mode": "few-shot"
+          },
+          "evidence": [],
+          "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "940877c0-c81e-4ec4-93f0-41483dae89dc",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "d96eca3d-48b0-4d21-901b-754b5296d4e0",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "68024ce5-a1c3-44f8-bf06-b7eb6561a291",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "f0d7166b-5841-47aa-a4fa-dc3d9cd48769",
+      "correlation_id": "d96eca3d-48b0-4d21-901b-754b5296d4e0",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "fusion_strategy": "Intermediate Fusion",
+          "source_comparison": [
+            {
+              "course": "AI Agentic",
+              "day": "Monday",
+              "tp8": {
+                "start": 9,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Machine Learning",
+              "day": "Monday",
+              "tp8": {
+                "start": 10,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Deep Learning",
+              "day": "Tuesday",
+              "tp8": {
+                "start": 14,
+                "end": 17,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            }
+          ],
+          "sensor_context": null,
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISOIRE"
+        }
+      },
+      "timestamp": "2026-12-05T17:28:29+00:00",
+      "status": "OK"
+    }
+  ],
+  "contradictions": [],
+  "final_report": "# Rapport pédagogique — Mini Projet TP9\n\n- Session: `f0d7166b-5841-47aa-a4fa-dc3d9cd48769`\n- Demande: Quel est le volume horaire des trois cours ?\n- Organisation: superviseur centralisé, agents spécialisés\n\n## 1. Volumes horaires\n- AI Agentic: 6 séances × 3 h = 18 h\n- Machine Learning: 8 séances × 2 h = 16 h\n- Deep Learning: 5 séances × 3 h = 15 h\n- **Total: 49 h**\n\n## 2. Conflits dans la source structurée TP8\n- Monday: [{'course1': 'AI Agentic', 'course2': 'Machine Learning', 'time_course1': '9h-12h', 'time_course2': '10h-12h', 'conflict_interval': '10h-12h', 'overlap_duration': 2}]\n- Tuesday: aucun conflit\n\n## 3. Planning provisoire OCR\n- Image/annexe non fournie.\n\n## 4. Contradictions\n- Aucun écart vérifiable sans planning OCR fiable.\n\n## 5. Mesures de salle\n- Constats: []\n- Horodatage/source: None / None\n- Proposition: []\n- Aucune commande physique.\n\n## 6. Décisions en attente\n- Validation humaine obligatoire avant toute modification du planning officiel.\n- Une notification réelle et une action administrative restent désactivées.\n\n## 7. Preuves\n- Messages inter-agents: 0\n- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image OCR uploadée ou absente."
+}

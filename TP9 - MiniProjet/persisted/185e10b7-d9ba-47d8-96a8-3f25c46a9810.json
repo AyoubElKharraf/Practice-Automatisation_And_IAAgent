@@ -1,0 +1,192 @@
+{
+  "session_id": "185e10b7-d9ba-47d8-96a8-3f25c46a9810",
+  "request": "Produisez le bilan",
+  "tasks": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "DONE"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "SKIPPED"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "SKIPPED"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "SKIPPED"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  },
+  "intent": {
+    "documents": true,
+    "planning": false,
+    "ocr": false,
+    "sensor": false,
+    "complete_report": true,
+    "supported": true,
+    "executed_tasks": [
+      "Document Agent"
+    ]
+  },
+  "handoffs": [
+    {
+      "type": "handoff",
+      "supervisor": "Supervisor Agent",
+      "worker": "Document Agent",
+      "correlation_id": "e4d387bf-9c46-4666-8774-e1a244fce9cf",
+      "reason": "La demande nécessite une recherche dans les supports TP7.",
+      "status": "STARTED"
+    }
+  ],
+  "contract_net": {},
+  "orchestration": {
+    "framework": "LangGraph",
+    "pattern": "Supervisor / Manager-Workers",
+    "parallel_workers": [
+      "Document Agent"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "documents",
+      "evidence": {
+        "success": true,
+        "classification": {
+          "categorie": "autre",
+          "intention": "Produisez le bilan",
+          "priorite": "basse",
+          "mode": "few-shot"
+        },
+        "evidence": [],
+        "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+      }
+    },
+    {
+      "kind": "structured_schedule",
+      "evidence": {}
+    },
+    {
+      "kind": "ocr",
+      "evidence": {}
+    },
+    {
+      "kind": "sensors",
+      "evidence": {}
+    },
+    {
+      "kind": "validation",
+      "evidence": {
+        "success": true,
+        "contradictions": [],
+        "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+        "proof_status": "PROVISoire"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "9a20655f-a7a4-4577-b8e1-e02c5ce293f1",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "185e10b7-d9ba-47d8-96a8-3f25c46a9810",
+      "correlation_id": "e4d387bf-9c46-4666-8774-e1a244fce9cf",
+      "content": {
+        "task": "search_documents",
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:23:08+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "09544415-3a1d-4101-9038-3f6b612e6c1a",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "185e10b7-d9ba-47d8-96a8-3f25c46a9810",
+      "correlation_id": "ff951ce4-c55f-4a7a-bec0-00f758ddc7ba",
+      "content": {
+        "task": "search_documents",
+        "query": "Produisez le bilan",
+        "version_required": true,
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:23:08+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "6e6a337c-8984-472d-abc8-8a18188af58f",
+      "sender": "Document Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "185e10b7-d9ba-47d8-96a8-3f25c46a9810",
+      "correlation_id": "ff951ce4-c55f-4a7a-bec0-00f758ddc7ba",
+      "content": {
+        "task_status": "DONE",
+        "artifacts": {
+          "success": true,
+          "classification": {
+            "categorie": "autre",
+            "intention": "Produisez le bilan",
+            "priorite": "basse",
+            "mode": "few-shot"
+          },
+          "evidence": [],
+          "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+        }
+      },
+      "timestamp": "2026-12-05T17:23:08+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "f38f310d-f040-4975-9bc8-aaef5c5dbf86",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "185e10b7-d9ba-47d8-96a8-3f25c46a9810",
+      "correlation_id": "bc8d3faf-8a44-46fd-8a2c-d116593f7d7b",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-05T17:23:08+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "e69fa789-2c09-4eb6-bf00-6319efc12dd7",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "185e10b7-d9ba-47d8-96a8-3f25c46a9810",
+      "correlation_id": "bc8d3faf-8a44-46fd-8a2c-d116593f7d7b",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISoire"
+        }
+      },
+      "timestamp": "2026-12-05T17:23:08+00:00",
+      "status": "OK"
+    }
+  ],
+  "contradictions": [],
+  "final_report": "# Rapport pédagogique — Mini Projet TP9\n\n- Session: `185e10b7-d9ba-47d8-96a8-3f25c46a9810`\n- Demande: Produisez le bilan\n- Organisation: superviseur centralisé, agents spécialisés\n\n## 1. Volumes horaires\n- **Total: 0 h**\n\n## 2. Conflits dans la source structurée TP8\n- Monday: aucun conflit\n- Tuesday: aucun conflit\n\n## 3. Planning provisoire OCR\n- Image/annexe non fournie.\n\n## 4. Contradictions\n- Aucun écart vérifiable sans planning OCR fiable.\n\n## 5. Mesures de salle\n- Constats: []\n- Horodatage/source: None / None\n- Aucune commande physique.\n\n## 6. Décisions en attente\n- Validation humaine obligatoire avant toute modification du planning officiel.\n- Une notification réelle et une action administrative restent désactivées.\n\n## 7. Preuves\n- Messages inter-agents: 0\n- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image OCR uploadée ou absente."
+}
