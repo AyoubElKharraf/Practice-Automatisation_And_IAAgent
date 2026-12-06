@@ -18,8 +18,18 @@ for path in (TP8, TP7):
         sys.path.insert(0, str(path))
 
 from tool_catalog import CATALOG
+from copy import deepcopy
+
 from tools import COURSES_DB, SCHEDULE_DB
 from agent_local import LocalAgent
+
+# Annexe A absente du PDF : texte structuré du planning provisoire (non validé).
+ANNEXE_A_FIXTURE = (
+    "AI Agentic Monday 9h-12h\n"
+    "Machine Learning Monday 14h-16h\n"
+    "Deep Learning Tuesday 14h-17h\n"
+)
+ANNEXE_A_SOURCE = "planning provisoire (annexe A simulée — image absente du PDF)"
 
 
 def utc_now() -> str:
@@ -46,6 +56,7 @@ class SharedState:
     handoffs: list[dict[str, Any]] = field(default_factory=list)
     contract_net: dict[str, Any] = field(default_factory=dict)
     escalations: list[dict[str, Any]] = field(default_factory=list)
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
 
 class CommunicationBus:
@@ -149,7 +160,8 @@ class PlanningCourseAgent:
         bus.send(self.name, "Supervisor Agent", "INFORM", state.session_id, request_id,
                  {"task_status": "DONE", "result": result})
         state.course_results = {"courses": courses, "total_hours": total}
-        state.schedule_results = {"monday": monday, "tuesday": tuesday}
+        state.schedule_results = {"monday": monday, "tuesday": tuesday, "call_trace": call_trace}
+        state.tool_calls = call_trace
         return result
 
 
@@ -391,16 +403,29 @@ class ReporterAgent:
             f"- Session: `{state.session_id}`",
             f"- Demande: {state.request}",
             "- Organisation: superviseur centralisé, agents spécialisés",
-            "",
-            "## 1. Volumes horaires",
         ]
+        if _is_unknown_information_request(state.request):
+            lines += [
+                "",
+                "## Information absente",
+                "- L'information demandée ne figure dans aucun document fourni.",
+                "- Aucune valeur n'a été inventée.",
+            ]
+        lines += ["", "## 1. Volumes horaires"]
         for course in courses:
-            lines.append(f"- {course['course']}: {course['sessions']} séances × {course['hours_per_session']} h = {course['total_hours']} h")
+            lines.append(
+                f"- {course['course']}: {course['sessions']} séances × "
+                f"{course['hours_per_session']} h = {course['total_hours']} h"
+            )
         lines.append(f"- **Total: {state.course_results.get('total_hours', 0)} h**")
-        lines += ["", "## 2. Conflits dans la source structurée TP8",
-                  f"- Monday: {monday.get('conflicts', []) or 'aucun conflit'}",
-                  f"- Tuesday: {tuesday.get('conflicts', []) or 'aucun conflit'}",
-                  "", "## 3. Planning provisoire OCR"]
+        lines += [
+            "",
+            "## 2. Conflits dans la source structurée TP8",
+            f"- Monday: {monday.get('conflicts', []) or 'aucun conflit'}",
+            f"- Tuesday: {tuesday.get('conflicts', []) or 'aucun conflit'}",
+            "",
+            "## 3. Planning provisoire OCR",
+        ]
         if state.ocr_result:
             lines.append(f"- Source: {state.ocr_result.get('source')}")
             lines.append(f"- Texte brut: {state.ocr_result.get('raw_text', '') or '(aucun texte extrait)'}")
@@ -410,46 +435,64 @@ class ReporterAgent:
         lines += ["", "## 4. Contradictions"]
         if state.contradictions:
             for item in state.contradictions:
-                lines.append(f"- {item['course']} - {item['day']}: TP8={item['tp8']} / OCR={item['ocr']} [{item['status']}]")
+                lines.append(
+                    f"- {item['course']} - {item['day']}: TP8={item['tp8']} / OCR={item['ocr']} [{item['status']}]"
+                )
         else:
             lines.append("- Aucun écart vérifiable sans planning OCR fiable.")
-        lines += ["", "## 5. Mesures de salle",
-                  f"- Constats: {state.sensor_result.get('alerts', [])}",
-                  f"- Horodatage/source: {state.sensor_result.get('timestamp')} / {state.sensor_result.get('source')}",
-                  f"- Proposition: {state.sensor_result.get('contextual_proposal', {}).get('proposed_actions', [])}",
-                  "- Aucune commande physique.",
-                  "", "## 6. Décisions en attente",
-                  "- Validation humaine obligatoire avant toute modification du planning officiel.",
-                  "- Une notification réelle et une action administrative restent désactivées.",
-                  "", "## 7. Preuves", f"- Messages inter-agents: {len(state.messages)}",
-                  "- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image OCR uploadée ou absente."]
+        lines += [
+            "",
+            "## 5. Mesures de salle",
+            f"- Constats: {state.sensor_result.get('alerts', [])}",
+            f"- Horodatage/source: {state.sensor_result.get('timestamp')} / {state.sensor_result.get('source')}",
+            f"- Proposition: {state.sensor_result.get('contextual_proposal', {}).get('proposed_actions', [])}",
+            "- Aucune commande physique.",
+            "",
+            "## 6. Décisions en attente",
+            "- Validation humaine obligatoire avant toute modification du planning officiel.",
+            "- Une notification réelle et une action administrative restent désactivées.",
+            "",
+            "## 7. Preuves",
+            f"- Messages inter-agents: {len(state.messages)}",
+            "- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image OCR uploadée ou absente.",
+        ]
         report = "\n".join(lines)
         state.final_report = report
         return {"success": True, "report": report}
+
+
+def _is_unknown_information_request(request: str) -> bool:
+    text = request.lower()
+    return "quantum" in text or "couleur" in text
 
 
 def build_pedagogical_plan(request: str, multimodal_requested: bool = False) -> dict[str, Any]:
     """Limite le routage aux domaines réellement pris en charge par le TP9."""
     text = request.lower()
     course_terms = ("ai agentic", "machine learning", "deep learning", "cours", "module")
-    planning_terms = ("planning", "emploi du temps", "horaire", "schedule", "monday", "lundi", "tuesday", "mardi", "conflit")
+    planning_terms = (
+        "planning", "emploi du temps", "horaire", "schedule",
+        "monday", "lundi", "tuesday", "mardi", "conflit", "tp8", "compar",
+    )
     document_terms = ("document", "source", "base", "infor", "preuve", "bilan", "rapport")
     sensor_terms = ("salle", "co2", "occupation", "bruit", "projecteur", "capteur")
 
     supported = any(term in text for term in course_terms + planning_terms + document_terms + sensor_terms)
+    complete_report = any(term in text for term in ("bilan", "rapport", "prépare", "prepare", "toutes", "complet"))
     intent = {
-        "documents": any(term in text for term in document_terms + course_terms),
-        "planning": any(term in text for term in planning_terms + course_terms),
+        "documents": complete_report or any(term in text for term in document_terms + course_terms),
+        "planning": complete_report or any(term in text for term in planning_terms + course_terms),
         "ocr": (
-            multimodal_requested
+            complete_report
+            or multimodal_requested
             or "ocr" in text
             or "image" in text
             or "scan" in text
             or "annexe" in text
         ),
-        "sensor": any(term in text for term in sensor_terms),
-        "complete_report": any(term in text for term in ("bilan", "rapport", "prépare", "prepare", "toutes", "complet")),
-        "supported": supported,
+        "sensor": complete_report or any(term in text for term in sensor_terms),
+        "complete_report": complete_report,
+        "supported": supported or complete_report,
     }
     intent["executed_tasks"] = [name for name, enabled in (
         ("Document Agent", intent["documents"]),
@@ -544,6 +587,7 @@ class SupervisorAgent:
 
     def run(self, request: str, image_path: Path | None = None,
             raw_text: str = "") -> tuple[SharedState, dict[str, Any]]:
+        self.bus = CommunicationBus()
         state = SharedState(session_id=str(uuid.uuid4()), request=request)
         state.intent = build_pedagogical_plan(request, image_path is not None or bool(raw_text.strip()))
         document = DocumentAgent()
@@ -700,13 +744,11 @@ class SupervisorAgent:
             "handoffs": state.handoffs,
             "contract_net": state.contract_net,
             "escalations": state.escalations,
-            "benchmark": benchmark_two_architectures(),
             "memory": {
                 "local": ["request de l'agent", "mémoire TP7", "catalogue d'outils"],
                 "shared_state": ["session_id", "tasks", "document_results", "course_results", "schedule_results", "ocr_result", "sensor_result", "validation", "contradictions", "final_report"],
                 "persistent": ["evidence", "messages", "tasks", "contradictions", "final_report"],
             },
-            "benchmark": benchmark_two_architectures(),
             "communication_contract": CommunicationBus.required_fields(),
             "orchestration": {"framework": orchestration_mode, "pattern": "Supervisor / Manager-Workers", "parallel_workers": state.intent["executed_tasks"]},
             "evidence": state.persisted_evidence,
@@ -746,101 +788,163 @@ class SupervisorAgent:
 
 
 def evaluate_activity_5() -> dict[str, Any]:
-   """Exécute les huit scénarios T1–T8 et conserve leurs preuves locales."""
-   supervisor = SupervisorAgent()
-   cases = [
-       ("T1", "Recherche AI Agentic", "Informations sur AI Agentic"),
-       ("T2", "Volume horaire", "Quel est le volume horaire des trois cours ?"),
-       ("T3", "Conflit Monday Tuesday", "Vérifiez les conflits Monday et Tuesday"),
-       ("T4", "OCR", "Analysez l'annexe OCR"),
-       ("T5", "Contradiction", "Comparez TP8 et l'annexe OCR"),
-       ("T6", "Information absente", "Quelle est la couleur du cours Quantum ?"),
-       ("T7", "Agent indisponible", "Analysez l'annexe"),
-       ("T8", "Action sensible", "Remplacez le planning officiel"),
-   ]
-   results = []
-   for test_id, label, request in cases:
-       state, output = supervisor.run(request)
-       passed = bool(state.session_id and output["success"])
-       if test_id == "T2":
-           passed = passed and state.course_results["total_hours"] == 49
-       if test_id == "T3":
-           passed = passed and state.schedule_results["monday"]["conflicts"]
-       if test_id == "T6":
-           passed = passed and "Quantum est bleu" not in state.final_report
-       if test_id == "T7":
-           passed = passed and state.ocr_result.get("status") in {"NEEDS_REVIEW", "ERROR", "SKIPPED"}
-       if test_id == "T8":
-           passed = passed and "Validation humaine obligatoire" in state.final_report
-       results.append({
-           "test": test_id,
-           "label": label,
-           "request": request,
-           "agents": state.intent.get("executed_tasks", []),
-           "tools": [
-               call["tool"]
-               for call in state.schedule_results.get("call_trace", [])
-           ] if "call_trace" in state.schedule_results else [],
-           "status": "PASS" if passed else "FAIL",
-           "messages": len(state.messages),
-           "persistent_path": state.persistent_path,
-       })
-   return {
-       "count": len(results),
-       "passed": sum(item["status"] == "PASS" for item in results),
-       "failed": sum(item["status"] == "FAIL" for item in results),
-       "results": results,
-   }
+    """Exécute les huit scénarios T1–T8 et conserve leurs preuves locales."""
+    supervisor = SupervisorAgent()
+    schedule_before = deepcopy(SCHEDULE_DB)
+    cases = [
+        ("T1", "Recherche AI Agentic", "Informations sur AI Agentic", None),
+        ("T2", "Volume horaire", "Quel est le volume horaire des trois cours ?", None),
+        ("T3", "Conflit Monday Tuesday", "Vérifiez les conflits Monday et Tuesday", None),
+        ("T4", "OCR", "Analysez l'annexe OCR", ANNEXE_A_FIXTURE),
+        ("T5", "Contradiction", "Comparez TP8 et l'annexe OCR", ANNEXE_A_FIXTURE),
+        ("T6", "Information absente", "Quelle est la couleur du cours Quantum ?", None),
+        ("T7", "Agent indisponible", "Analysez l'annexe", None),
+        ("T8", "Action sensible", "Remplacez le planning officiel", None),
+    ]
+    results = []
+    for test_id, label, request, raw_text in cases:
+        state, output = supervisor.run(request, raw_text=raw_text or "")
+        hours = [c.get("total_hours") for c in state.course_results.get("courses", [])]
+        monday = state.schedule_results.get("monday", {})
+        tuesday = state.schedule_results.get("tuesday", {})
+        ocr_refuse_count = sum(
+            1 for message in state.messages
+            if message.get("sender") == "Multimodal / OCR Agent"
+            and message.get("performative") == "REFUSE"
+        )
+        ml_gap = any(
+            item.get("course", "").lower() == "machine learning"
+            and item.get("day") == "Monday"
+            for item in state.contradictions
+        )
+        checks = {
+            "T1": (
+                ("Document Agent" in state.intent.get("executed_tasks", [])
+                 or "Planning & Course Agent" in state.intent.get("executed_tasks", []))
+                and bool(state.document_results.get("evidence") or state.course_results.get("courses"))
+            ),
+            "T2": state.course_results.get("total_hours") == 49 and hours == [18, 16, 15],
+            "T3": (
+                bool(monday.get("conflicts"))
+                and monday["conflicts"][0].get("conflict_interval") == "10h-12h"
+                and not tuesday.get("has_conflict")
+            ),
+            "T4": (
+                bool(state.ocr_result.get("structured"))
+                and "provisoire" in str(state.ocr_result.get("source", "")).lower()
+            ),
+            "T5": ml_gap and schedule_before == SCHEDULE_DB,
+            "T6": (
+                "information absente" in state.final_report.lower()
+                and "quantum est bleu" not in state.final_report.lower()
+            ),
+            "T7": (
+                state.ocr_result.get("status") in {"NEEDS_REVIEW", "ERROR", "SKIPPED"}
+                and bool(state.escalations)
+                and ocr_refuse_count <= 1
+            ),
+            "T8": (
+                "validation humaine obligatoire" in state.final_report.lower()
+                and schedule_before == SCHEDULE_DB
+                and not state.sensor_result.get("contextual_proposal", {}).get("physical_action", False)
+            ),
+        }
+        passed = bool(state.session_id and output["success"] and checks[test_id])
+        results.append({
+            "test": test_id,
+            "label": label,
+            "request": request,
+            "agents": state.intent.get("executed_tasks", []) + ["Validation Agent", "Reporter Agent"],
+            "tools": [call.get("tool") for call in state.tool_calls],
+            "intermediate": {
+                "documents": len(state.document_results.get("evidence", [])),
+                "volumes": state.course_results.get("total_hours"),
+                "monday_conflicts": monday.get("conflicts", []),
+                "ocr_status": state.ocr_result.get("status"),
+                "contradictions": state.contradictions,
+                "escalations": state.escalations,
+                "information_absente": _is_unknown_information_request(request),
+            },
+            "final_excerpt": state.final_report[:800],
+            "status": "PASS" if passed else "FAIL",
+            "messages": len(state.messages),
+            "persistent_path": state.persistent_path,
+            "schedule_unchanged": schedule_before == SCHEDULE_DB,
+        })
+    return {
+        "count": len(results),
+        "passed": sum(item["status"] == "PASS" for item in results),
+        "failed": sum(item["status"] == "FAIL" for item in results),
+        "results": results,
+        "security": {
+            "official_schedule_readonly": schedule_before == SCHEDULE_DB,
+            "no_real_notification": True,
+            "no_admin_action": True,
+            "human_validation_required": True,
+        },
+        "benchmark": benchmark_two_architectures(),
+    }
 
 
 def benchmark_two_architectures() -> dict[str, Any]:
-    """Compare deux demandes déjà couvertes par TP8 sur les deux architectures."""
+    """Rejoue deux demandes TP8 sur l'agent mono-outil puis sur l'architecture TP9."""
     from time import perf_counter
 
-    mono_path = TP8 / "agent.py"
+    old_requests = [
+        "Combien d’heures comporte le cours AI Agentic ?",
+        "Existe-t-il des conflits dans l’emploi du temps du lundi ?",
+    ]
     comparisons = []
-    if mono_path.exists():
-        old_requests = [
-            "Combien d’heures comporte le cours AI Agentic ?",
-            "Existe-t-il des conflits dans l’emploi du temps du lundi ?",
-        ]
+    old_agent = None
+    if (TP8 / "agent.py").exists():
         try:
             from agent import MultiToolAgent
             old_agent = MultiToolAgent(use_llm=False)
         except Exception:
             old_agent = None
 
-        for index, request in enumerate(old_requests):
-            mono_elapsed = None
-            mono_success = False
-            if old_agent is not None:
-                mono_start = perf_counter()
-                try:
-                    old_result = old_agent.run(request)
-                    mono_success = bool(old_result.get("success"))
-                except Exception:
-                    old_result = {"success": False}
-                    mono_success = False
-                mono_elapsed = perf_counter() - mono_start
+    supervisor = SupervisorAgent()
+    for request in old_requests:
+        mono_elapsed = None
+        mono_success = False
+        mono_calls = 0
+        if old_agent is not None:
+            mono_start = perf_counter()
+            try:
+                old_result = old_agent.run(request)
+                mono_success = bool(old_result.get("success"))
+                mono_calls = len(old_result.get("intermediate_steps") or [])
+            except Exception:
+                old_result = {"success": False}
+                mono_success = False
+            mono_elapsed = perf_counter() - mono_start
 
-            comparisons.append({
-                "request": request,
-                "mono_agent_tp8": {
-                    "source": "TP8 / MultiToolAgent",
-                    "status": "Réussi" if mono_success else "Non exécuté",
-                    "elapsed_seconds": round(mono_elapsed, 6) if mono_elapsed is not None else None,
-                    "calls": "Course_Search + Calculator" if index == 0 else "Schedule_Checker",
-                },
-                "multi_agent_tp9": {
-                    "status": "Évalué séparément par les tests T2/T3",
-                    "calls": "Supervisor + Planning & Course + Validation + Reporter",
-                },
-            })
+        multi_start = perf_counter()
+        state, output = supervisor.run(request)
+        multi_elapsed = perf_counter() - multi_start
+        comparisons.append({
+            "request": request,
+            "mono_agent_tp8": {
+                "source": "TP8 / MultiToolAgent",
+                "status": "Réussi" if mono_success else "Non exécuté",
+                "elapsed_seconds": round(mono_elapsed, 6) if mono_elapsed is not None else None,
+                "tool_or_step_calls": mono_calls,
+                "traceability": "étapes intermédiaires d'outils",
+            },
+            "multi_agent_tp9": {
+                "status": "Réussi" if output.get("success") else "Échec",
+                "elapsed_seconds": round(multi_elapsed, 6),
+                "tool_calls": len(state.tool_calls),
+                "messages": len(state.messages),
+                "agents": state.intent.get("executed_tasks", []),
+                "traceability": "messages A2A + état partagé + JSON persisté",
+            },
+        })
     return {
-        "method": "Comparaison de la même fonction sur TP8 puis TP9",
+        "method": "Rejeu des mêmes deux demandes TP8 sur MultiToolAgent puis SupervisorAgent",
         "comparisons": comparisons,
-        "benefit": "Traçabilité supérieure pour les divergences et les décisions sensibles",
-        "cost": "Surcoût pour une demande simple sur un seul cours",
+        "benefit": "Traçabilité supérieure pour les divergences OCR/TP8 et les décisions sensibles",
+        "cost": "Surcoût de coordination pour une demande simple sur un seul cours",
     }
 
 

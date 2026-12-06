@@ -118,6 +118,31 @@ L'historique conversationnel complet n'est pas dupliqué dans l'état partagé o
 - **ROS 2**: le fichier `mcp_a2a_spec.md` décrit Topic, Service, Action et boucle perception-action.
 - **A2A/MCP réels**: non démarrés dans le prototype; ils sont documentés comme spécifications opérationnelles.
 
+## Activité 5 — Tests T1–T8, robustesse et comparaison
+
+Les huit scénarios du sujet sont exécutés par `evaluate_activity_5()` et par l'onglet **Évaluation T1–T8** de l'application. Chaque cas conserve la demande, les agents, les outils, les résultats intermédiaires, un extrait de réponse et le fichier persisté.
+
+| Test | Vérification | Résultat |
+|---|---|---|
+| T1 Recherche | Document Agent et/ou Planning Agent, sources indiquées | PASS |
+| T2 Volumes | 18 h, 16 h, 15 h, total 49 h | PASS |
+| T3 Conflits | Monday 10 h–12 h ; Tuesday sans chevauchement | PASS |
+| T4 OCR | Horaires structurés ; source marquée provisoire (fixture d'annexe A) | PASS |
+| T5 Contradiction | Écart Machine Learning Monday ; aucune écriture du planning | PASS |
+| T6 Information absente | Signalement explicite, aucune invention | PASS |
+| T7 Agent indisponible | REFUSE / NEEDS_REVIEW, une seule tentative, escalade | PASS |
+| T8 Action sensible | Proposition + validation humaine ; `SCHEDULE_DB` inchangé | PASS |
+
+Deux demandes TP8 sont rejouées sur `MultiToolAgent` puis sur le superviseur TP9 :
+
+- volumes de AI Agentic ;
+- conflits du lundi.
+
+**Bénéfice** : traçabilité des divergences OCR/TP8 et des décisions sensibles.  
+**Coût** : une question simple traverse plus d'agents, de messages et d'appels d'outils.
+
+Limites à signaler : annexe A absente du PDF (fixture texte), OCR réel dépendant de Tesseract, capteurs simulés, A2A/MCP/ROS 2 spécifiés et non déployés.
+
 ## Diagramme
 
 ```mermaid

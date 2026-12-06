@@ -1,0 +1,328 @@
+{
+  "session_id": "e0bc2f4e-7e77-4cef-961b-e7a1d66e4409",
+  "request": "Information absente",
+  "tasks": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "DONE"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "SKIPPED"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "SKIPPED"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "SKIPPED"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  },
+  "intent": {
+    "documents": true,
+    "planning": false,
+    "ocr": false,
+    "sensor": false,
+    "complete_report": false,
+    "supported": true,
+    "executed_tasks": [
+      "Document Agent"
+    ]
+  },
+  "handoffs": [
+    {
+      "type": "handoff",
+      "supervisor": "Supervisor Agent",
+      "worker": "Document Agent",
+      "correlation_id": "4609ad8f-6674-4114-8fbc-f1683d2a4330",
+      "reason": "La demande nécessite une recherche dans les supports TP7.",
+      "status": "STARTED"
+    }
+  ],
+  "contract_net": {},
+  "escalations": [],
+  "memory": {
+    "local": [
+      "request de l'agent",
+      "mémoire TP7",
+      "catalogue d'outils"
+    ],
+    "shared_state": [
+      "session_id",
+      "tasks",
+      "document_results",
+      "course_results",
+      "schedule_results",
+      "ocr_result",
+      "sensor_result",
+      "validation",
+      "contradictions",
+      "final_report"
+    ],
+    "persistent": [
+      "evidence",
+      "messages",
+      "tasks",
+      "contradictions",
+      "final_report"
+    ]
+  },
+  "communication_contract": [
+    "message_id",
+    "sender",
+    "receiver",
+    "performative",
+    "context_id",
+    "correlation_id",
+    "content",
+    "timestamp",
+    "status"
+  ],
+  "orchestration": {
+    "framework": "LangGraph",
+    "pattern": "Supervisor / Manager-Workers",
+    "parallel_workers": [
+      "Document Agent"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "documents",
+      "evidence": {
+        "success": true,
+        "classification": {
+          "categorie": "autre",
+          "intention": "Information absente",
+          "priorite": "basse",
+          "mode": "few-shot"
+        },
+        "evidence": [],
+        "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+      }
+    },
+    {
+      "kind": "structured_schedule",
+      "evidence": {}
+    },
+    {
+      "kind": "ocr",
+      "evidence": {}
+    },
+    {
+      "kind": "sensors",
+      "evidence": {}
+    },
+    {
+      "kind": "validation",
+      "evidence": {
+        "success": true,
+        "contradictions": [],
+        "fusion_strategy": "Intermediate Fusion",
+        "source_comparison": [
+          {
+            "course": "AI Agentic",
+            "day": "Monday",
+            "tp8": {
+              "start": 9,
+              "end": 12,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          },
+          {
+            "course": "Machine Learning",
+            "day": "Monday",
+            "tp8": {
+              "start": 10,
+              "end": 12,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          },
+          {
+            "course": "Deep Learning",
+            "day": "Tuesday",
+            "tp8": {
+              "start": 14,
+              "end": 17,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          }
+        ],
+        "sensor_context": null,
+        "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+        "proof_status": "PROVISOIRE"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "a5324beb-df2f-4ab4-a7e7-080c9b60de6e",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "e0bc2f4e-7e77-4cef-961b-e7a1d66e4409",
+      "correlation_id": "4609ad8f-6674-4114-8fbc-f1683d2a4330",
+      "content": {
+        "task": "search_documents",
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:54:06+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "9ac2b1f3-d12e-4045-9b7a-b0b8344c939a",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REQUEST",
+      "context_id": "e0bc2f4e-7e77-4cef-961b-e7a1d66e4409",
+      "correlation_id": "1c136044-5660-4d6d-911f-d59f9ab7a53d",
+      "content": {
+        "task": "search_documents",
+        "query": "Information absente",
+        "version_required": true,
+        "format": "sources+excerpts+versions"
+      },
+      "timestamp": "2026-12-05T17:54:06+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "7d52b142-227a-4a59-85bc-3b4e20bb4d99",
+      "sender": "Document Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "e0bc2f4e-7e77-4cef-961b-e7a1d66e4409",
+      "correlation_id": "1c136044-5660-4d6d-911f-d59f9ab7a53d",
+      "content": {
+        "task_status": "DONE",
+        "artifacts": {
+          "success": true,
+          "classification": {
+            "categorie": "autre",
+            "intention": "Information absente",
+            "priorite": "basse",
+            "mode": "few-shot"
+          },
+          "evidence": [],
+          "note": "Recherche TP7 effectuée via DocumentStore / workflow du TP7."
+        }
+      },
+      "timestamp": "2026-12-05T17:54:06+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "b0770e69-96fb-45eb-a0a3-60f73a108edb",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "e0bc2f4e-7e77-4cef-961b-e7a1d66e4409",
+      "correlation_id": "669a439c-ab02-4c9a-8991-8d5e0f79f097",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-05T17:54:06+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "7fb10ccf-4d36-4384-b785-42f67b333167",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "e0bc2f4e-7e77-4cef-961b-e7a1d66e4409",
+      "correlation_id": "669a439c-ab02-4c9a-8991-8d5e0f79f097",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "fusion_strategy": "Intermediate Fusion",
+          "source_comparison": [
+            {
+              "course": "AI Agentic",
+              "day": "Monday",
+              "tp8": {
+                "start": 9,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Machine Learning",
+              "day": "Monday",
+              "tp8": {
+                "start": 10,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Deep Learning",
+              "day": "Tuesday",
+              "tp8": {
+                "start": 14,
+                "end": 17,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            }
+          ],
+          "sensor_context": null,
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISOIRE"
+        }
+      },
+      "timestamp": "2026-12-05T17:54:06+00:00",
+      "status": "OK"
+    }
+  ],
+  "contradictions": [],
+  "final_report": "# Rapport pédagogique — Mini Projet TP9\n\n## Résumé de la demande\n- Session: `e0bc2f4e-7e77-4cef-961b-e7a1d66e4409`\n- Demande: Information absente\n- Agents mobilisés: Document Agent, Validation Agent, Reporter Agent\n- Organisation: centralisée hiérarchique (Supervisor / Manager–Workers, LangGraph)\n- Outil TP8: Report_Generator (success=True)\n\n## 1. Volumes horaires\n============================================================\n RAPPORT SYNTHÉTIQUE — GESTION DE FORMATION MASTER\n============================================================\n\n1. ANALYSE DES COURS & VOLUMES HORAIRES :\n------------------------------------------------------------\n  • AI Agentic         : 6 séances × 3h = 18h (Niveau: Master)\n  • Machine Learning   : 8 séances × 2h = 16h (Niveau: Master)\n  • Deep Learning      : 5 séances × 3h = 15h (Niveau: Master)\n------------------------------------------------------------\n  ► VOLUME HORAIRE TOTAL DES COURS : 49 heures\n\n2. ANALYSE DE L'EMPLOI DU TEMPS & DÉTECTION DES CONFLITS :\n------------------------------------------------------------\n  ⚠️ Conflit détecté le Monday :\n     - AI Agentic (9h-12h) chevauche Machine Learning (10h-12h) sur le créneau [10h-12h]\n  ✅ Tuesday   : Aucun conflit détecté (Deep Learning (14h-17h))\n------------------------------------------------------------\n  ► CONCLUSION : Des réaménagements d'emploi du temps sont requis.\n============================================================\n\n## 2. Conflits dans la source structurée TP8\n- Monday: aucun conflit\n- Tuesday: aucun conflit\n\n## 3. Horaires extraits par OCR (planning provisoire)\n- Source: non fournie\n- Statut: SKIPPED / provisoire\n- Texte brut: (aucun texte extrait)\n- Structuré: []\n\n## 4. Divergences entre sources\n- Stratégie: Intermediate Fusion\n- Décision: EN_ATTENTE_VALIDATION_RESPONSABLE\n- Aucun écart vérifiable sans planning OCR fiable.\n\n## 5. Mesures de salle\n- Constats: []\n- Horodatage/source: None / None\n- Proposition: []\n- Aucune commande physique.\n\n## 6. Erreurs, tâches non terminées et validation humaine\n- Tâches non terminées: [{'task': 'report', 'agent': 'Reporter Agent', 'status': 'RUNNING'}]\n- Erreurs / escalades: aucune\n- Validation humaine obligatoire avant toute modification du planning officiel.\n- Notification réelle et action administrative désactivées.\n\n## 7. Preuves\n- Messages inter-agents: 0\n- Preuves documentaires: 0\n- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, OCR provisoire."
+}

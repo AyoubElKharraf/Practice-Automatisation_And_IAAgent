@@ -1,0 +1,103 @@
+{
+  "annexe": "Image originale absente du PDF; fixture texte utilisée.",
+  "fusion_strategy": "Intermediate Fusion",
+  "ocr": {
+    "success": true,
+    "raw_text": "AI Agentic Monday 9h-12h\nMachine Learning Monday 14h-16h\nDeep Learning Tuesday 14h-17h",
+    "structured": [
+      {
+        "course": "Ai Agentic",
+        "day": "Monday",
+        "start": 9.0,
+        "end": 12.0,
+        "confidence": "unknown",
+        "source": "OCR"
+      },
+      {
+        "course": "Machine Learning",
+        "day": "Monday",
+        "start": 14.0,
+        "end": 16.0,
+        "confidence": "unknown",
+        "source": "OCR"
+      },
+      {
+        "course": "Deep Learning",
+        "day": "Tuesday",
+        "start": 14.0,
+        "end": 17.0,
+        "confidence": "unknown",
+        "source": "OCR"
+      }
+    ],
+    "uncertain_fields": [],
+    "source": "planning provisoire (annexe A simulée — image absente du PDF)",
+    "status": "DONE",
+    "proof_status": "provisoire"
+  },
+  "source_comparison": [
+    {
+      "course": "AI Agentic",
+      "day": "Monday",
+      "tp8": {
+        "start": 9,
+        "end": 12,
+        "source": "TP8 SCHEDULE_DB"
+      },
+      "ocr": {
+        "start": 9.0,
+        "end": 12.0,
+        "source": "planning provisoire (annexe A simulée — image absente du PDF)"
+      },
+      "status": "CONFORME_OU_NON_VERIFIABLE"
+    },
+    {
+      "course": "Machine Learning",
+      "day": "Monday",
+      "tp8": {
+        "start": 10,
+        "end": 12,
+        "source": "TP8 SCHEDULE_DB"
+      },
+      "ocr": {
+        "start": 14.0,
+        "end": 16.0,
+        "source": "planning provisoire (annexe A simulée — image absente du PDF)"
+      },
+      "status": "VALIDATION_HUMAIN_REQUISE"
+    },
+    {
+      "course": "Deep Learning",
+      "day": "Tuesday",
+      "tp8": {
+        "start": 14,
+        "end": 17,
+        "source": "TP8 SCHEDULE_DB"
+      },
+      "ocr": {
+        "start": 14.0,
+        "end": 17.0,
+        "source": "planning provisoire (annexe A simulée — image absente du PDF)"
+      },
+      "status": "CONFORME_OU_NON_VERIFIABLE"
+    }
+  ],
+  "contradictions": [
+    {
+      "course": "Machine Learning",
+      "day": "Monday",
+      "tp8": {
+        "start": 10,
+        "end": 12,
+        "source": "TP8 SCHEDULE_DB"
+      },
+      "ocr": {
+        "start": 14.0,
+        "end": 16.0,
+        "source": "planning provisoire (annexe A simulée — image absente du PDF)"
+      },
+      "status": "VALIDATION_HUMAIN_REQUISE",
+      "action": "Aucune mise à jour automatique"
+    }
+  ]
+}

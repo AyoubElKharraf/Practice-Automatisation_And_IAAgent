@@ -3,7 +3,6 @@ from pathlib import Path
 
 from multi_agent import (
     SupervisorAgent,
-    benchmark_two_architectures,
     evaluate_activity_5,
     parse_planning_text,
 )
@@ -132,8 +131,23 @@ class TP9Tests(unittest.TestCase):
         evaluation = evaluate_activity_5()
         self.assertEqual(evaluation["count"], 8)
         self.assertEqual(evaluation["passed"], 8)
-        benchmark = benchmark_two_architectures()
+        self.assertTrue(evaluation["security"]["official_schedule_readonly"])
+        by_id = {item["test"]: item for item in evaluation["results"]}
+        self.assertIn("Document Agent", by_id["T1"]["agents"])
+        self.assertEqual(by_id["T2"]["intermediate"]["volumes"], 49)
+        self.assertTrue(by_id["T5"]["intermediate"]["contradictions"])
+        self.assertTrue(by_id["T6"]["final_excerpt"].lower().find("information absente") >= 0)
+        self.assertTrue(by_id["T7"]["intermediate"]["escalations"])
+        self.assertTrue(by_id["T8"]["schedule_unchanged"])
+        for item in evaluation["results"]:
+            self.assertEqual(item["status"], "PASS")
+            self.assertTrue(item["request"])
+            self.assertTrue(item["persistent_path"])
+        benchmark = evaluation["benchmark"]
         self.assertEqual(len(benchmark["comparisons"]), 2)
+        for comparison in benchmark["comparisons"]:
+            self.assertIn("elapsed_seconds", comparison["multi_agent_tp9"])
+            self.assertIn("traceability", comparison["multi_agent_tp9"])
 
 
 if __name__ == "__main__":

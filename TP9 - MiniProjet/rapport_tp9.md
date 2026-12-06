@@ -19,6 +19,6 @@ Toute image uploadée doit être considérée comme provisoire. Les heures OCR s
 
 ## Tests
 
-Voir `test_tp9.py`. Les tests couvrent les volumes, les conflits, Contract Net, l'OCR absent, les informations absentes et les actions sensibles.
+Voir `test_tp9.py`. Les 15 tests couvrent les volumes, les conflits, Contract Net, l'OCR, les informations absentes, les actions sensibles et l'Activité 5 (T1–T8 + benchmark).
 
 Voir `evaluation_tp9.md` pour les huit scénarios, Contract Net, la comparaison TP8/TP9 et la distinction entre exécution réelle et spécification.

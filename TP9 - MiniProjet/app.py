@@ -5,7 +5,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from multi_agent import SupervisorAgent
+from multi_agent import SupervisorAgent, evaluate_activity_5
 
 
 st.set_page_config(page_title="TP9 - Système Multi-Agents", page_icon="MA", layout="wide")
@@ -165,14 +165,15 @@ if "tp9_state" in st.session_state:
     result = st.session_state["tp9_result"]
     uploaded_image = st.session_state.get("tp9_uploaded")
 
+    monday = state.schedule_results.get("monday") or {}
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Volume total", f"{state.course_results.get('total_hours', 0)} h")
-    col2.metric("Conflit lundi", len(state.schedule_results["monday"].get("conflicts", [])))
+    col2.metric("Conflit lundi", len(monday.get("conflicts", [])))
     col3.metric("Contradictions OCR", len(state.contradictions))
     col4.metric("Messages A2A", len(state.messages))
 
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(
-        ["Bilan", "Agents & tâches", "OCR multimodal", "Validation", "Protocole"]
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+        ["Bilan", "Agents & tâches", "OCR multimodal", "Validation", "Protocole", "Évaluation T1–T8"]
     )
     with tab1:
         st.markdown(state.final_report)
@@ -187,7 +188,7 @@ if "tp9_state" in st.session_state:
         st.subheader("État partagé")
         st.json(state.tasks)
         st.subheader("Outils TP8 appelés")
-        st.json(result["planning"]["call_trace"])
+        st.json((result.get("planning") or {}).get("call_trace", []))
         st.subheader("Résultats documentaires")
         st.json(result["document"])
     with tab3:
@@ -223,7 +224,21 @@ if "tp9_state" in st.session_state:
                 "context_id", "correlation_id", "content", "timestamp", "status"
             ]
         })
-        st.subheader("Comparaison TP8 / TP9")
-        st.json(result["benchmark"])
         st.subheader("Messages inter-agents")
         st.json(state.messages)
+        st.caption("La comparaison TP8 / TP9 et les scénarios T1–T8 sont dans l'onglet Évaluation.")
+    with tab6:
+        st.subheader("Scénarios d'évaluation")
+        st.caption("Rejoue T1–T8, conserve les preuves et compare deux demandes TP8.")
+        if st.button("Lancer l'évaluation T1–T8", use_container_width=True):
+            st.session_state["tp9_evaluation"] = evaluate_activity_5()
+        evaluation = st.session_state.get("tp9_evaluation")
+        if evaluation:
+            st.metric("Tests réussis", f"{evaluation['passed']} / {evaluation['count']}")
+            st.json(evaluation["security"])
+            st.subheader("Résultats T1–T8")
+            st.json(evaluation["results"])
+            st.subheader("Comparaison TP8 / TP9")
+            st.json(evaluation["benchmark"])
+        else:
+            st.info("Cliquez pour exécuter les huit scénarios et le benchmark.")
