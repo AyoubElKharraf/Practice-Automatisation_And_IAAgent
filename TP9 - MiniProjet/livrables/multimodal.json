@@ -101,7 +101,7 @@
   ],
   "sensor": {
     "success": true,
-    "timestamp": "2026-12-07T18:05:46+00:00",
+    "timestamp": "2026-12-07T18:14:21+00:00",
     "source": "Simulated classroom sensor",
     "measurements": {
       "occupation": 34,

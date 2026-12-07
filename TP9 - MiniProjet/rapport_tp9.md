@@ -1,11 +1,16 @@
 # Rapport pédagogique — Mini Projet TP9
 
 ## 0. Résumé de la demande et agents mobilisés
-- Session: `e378ad39-5232-40b0-a130-d9bdc3ca6701`
+- Session: `138ba188-8f29-47d3-800c-a6be7b55dcf6`
 - Demande: Préparez un bilan pédagogique complet : supports TP7, volumes horaires, conflits Monday/Tuesday, analyse OCR de l'annexe, mesures de salle et validation.
 - Organisation: superviseur centralisé hiérarchique (`Supervisor Agent`), workers parallèles
 - Agents mobilisés: Document Agent, Planning & Course Agent, Multimodal / OCR Agent, Classroom Sensor Agent, Validation Agent, Reporter Agent
 - Outil TP8 appelé par le Reporter: `Report_Generator`
+
+## Preuves documentaires TP7
+- **DEMO_calendrier_v1.md** (v1) : La séance de démonstration est indiquée comme maintenue le jeudi.
+- **DEMO_descriptif_module.md** (v1) : Prompting, utilisation d’outils, mémoire conversationnelle, récupération documentaire et évaluation d’un agent.
+- **DEMO_calendrier_v2.md** (v2) : Cette version v2 remplace explicitement la fixture v1. La séance de démonstration est indiquée comme reportée. Aucune date de remplacement n’est fournie.
 
 ## 1. Volumes horaires (TP8)
 - AI Agentic: 6 séances × 3 h = 18 h
@@ -55,7 +60,7 @@ Deep Learning Tuesday 14h-17h
 
 ## 5. Mesures de salle (IoT simulé)
 - Constats: ['Surcharge: 34 personnes pour une capacité de 30', 'CO2 élevé: 1250 ppm (seuil 1000 ppm)']
-- Horodatage/source: 2026-12-07T18:05:46+00:00 / Simulated classroom sensor
+- Horodatage/source: 2026-12-07T18:14:21+00:00 / Simulated classroom sensor
 - Proposition: ["Réduire l'effectif ou déplacer le cours", 'Ventiler la salle', 'Abaisser le niveau sonore', "Allumer le projecteur si l'activité le nécessite"]
 - Aucune commande physique exécutée.
 
