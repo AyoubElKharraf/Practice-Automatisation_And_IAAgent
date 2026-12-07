@@ -1,5 +1,5 @@
 {
-  "annexe": "Image originale absente du PDF; fixture texte utilisée.",
+  "annexe": "Image originale absente du PDF ; fixture texte utilisée.",
   "fusion_strategy": "Intermediate Fusion",
   "ocr": {
     "success": true,
@@ -32,8 +32,7 @@
     ],
     "uncertain_fields": [],
     "source": "planning provisoire (annexe A simulée — image absente du PDF)",
-    "status": "DONE",
-    "proof_status": "provisoire"
+    "status": "DONE"
   },
   "source_comparison": [
     {
@@ -99,5 +98,33 @@
       "status": "VALIDATION_HUMAIN_REQUISE",
       "action": "Aucune mise à jour automatique"
     }
-  ]
+  ],
+  "sensor": {
+    "success": true,
+    "timestamp": "2026-12-07T18:05:46+00:00",
+    "source": "Simulated classroom sensor",
+    "measurements": {
+      "occupation": 34,
+      "capacity": 30,
+      "co2_ppm": 1250,
+      "co2_reference_ppm": 1000,
+      "noise_db": 76,
+      "projector": "OFF"
+    },
+    "alerts": [
+      "Surcharge: 34 personnes pour une capacité de 30",
+      "CO2 élevé: 1250 ppm (seuil 1000 ppm)"
+    ],
+    "contextual_proposal": {
+      "message": "La salle nécessite une intervention; aucune action physique n'a été exécutée.",
+      "proposed_actions": [
+        "Réduire l'effectif ou déplacer le cours",
+        "Ventiler la salle",
+        "Abaisser le niveau sonore",
+        "Allumer le projecteur si l'activité le nécessite"
+      ],
+      "requires_human_validation": true,
+      "physical_action": false
+    }
+  }
 }

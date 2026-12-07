@@ -1,0 +1,463 @@
+{
+  "session_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+  "request": "OCR",
+  "tasks": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "SKIPPED"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "SKIPPED"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "NEEDS_REVIEW"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "SKIPPED"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  },
+  "intent": {
+    "documents": false,
+    "planning": false,
+    "ocr": true,
+    "sensor": false,
+    "complete_report": false,
+    "supported": false,
+    "executed_tasks": [
+      "Multimodal / OCR Agent"
+    ]
+  },
+  "handoffs": [
+    {
+      "type": "contract-net-handoff",
+      "supervisor": "Supervisor Agent",
+      "worker": "Multimodal / OCR Agent",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "reason": "La compétence OCR obligatoire élimine le Planning & Course Agent; entre les candidats qualifiés, la meilleure qualité OCR est retenue avant le coût et le délai.",
+      "status": "SELECTED"
+    }
+  ],
+  "contract_net": {
+    "task": "Extraire les horaires du planning scanné",
+    "mandatory": "OCR/vision + horaires structurés",
+    "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+    "proposals": [
+      {
+        "agent": "Document Agent",
+        "cost": 3,
+        "delay": 2,
+        "ocr": true,
+        "ocr_quality": "good",
+        "available": true
+      },
+      {
+        "agent": "Multimodal / OCR Agent",
+        "cost": 5,
+        "delay": 2,
+        "ocr": true,
+        "ocr_quality": "very good",
+        "available": true
+      },
+      {
+        "agent": "Planning & Course Agent",
+        "cost": 2,
+        "delay": 1,
+        "ocr": false,
+        "ocr_quality": "none",
+        "available": true
+      }
+    ],
+    "selected": "Multimodal / OCR Agent",
+    "refused": [
+      "Document Agent",
+      "Planning & Course Agent"
+    ],
+    "reason": "La compétence OCR obligatoire élimine le Planning & Course Agent; entre les candidats qualifiés, la meilleure qualité OCR est retenue avant le coût et le délai.",
+    "result": "Attribution enregistrée au Multimodal / OCR Agent"
+  },
+  "escalations": [
+    {
+      "reason": "Planning OCR absent ou champs incertains",
+      "action": "Demande de précision à l'utilisateur ou nouvelle attribution OCR",
+      "status": "ESCALATED",
+      "correlation_id": "f12393b4-6f04-4879-b814-dc4adb984cc5"
+    }
+  ],
+  "memory": {
+    "local": [
+      "request de l'agent",
+      "mémoire TP7",
+      "catalogue d'outils"
+    ],
+    "shared_state": [
+      "session_id",
+      "tasks",
+      "document_results",
+      "course_results",
+      "schedule_results",
+      "ocr_result",
+      "sensor_result",
+      "validation",
+      "contradictions",
+      "final_report"
+    ],
+    "persistent": [
+      "evidence",
+      "messages",
+      "tasks",
+      "contradictions",
+      "final_report"
+    ]
+  },
+  "communication_contract": [
+    "message_id",
+    "sender",
+    "receiver",
+    "performative",
+    "context_id",
+    "correlation_id",
+    "content",
+    "timestamp",
+    "status"
+  ],
+  "orchestration": {
+    "framework": "LangGraph",
+    "pattern": "Supervisor / Manager-Workers",
+    "parallel_workers": [
+      "Multimodal / OCR Agent"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "documents",
+      "evidence": {}
+    },
+    {
+      "kind": "structured_schedule",
+      "evidence": {}
+    },
+    {
+      "kind": "ocr",
+      "evidence": {
+        "success": false,
+        "raw_text": "",
+        "structured": [],
+        "uncertain_fields": [
+          "Planning or image not extracted"
+        ],
+        "source": "texte fourni",
+        "status": "NEEDS_REVIEW"
+      }
+    },
+    {
+      "kind": "sensors",
+      "evidence": {}
+    },
+    {
+      "kind": "validation",
+      "evidence": {
+        "success": true,
+        "contradictions": [],
+        "fusion_strategy": "Intermediate Fusion",
+        "source_comparison": [
+          {
+            "course": "AI Agentic",
+            "day": "Monday",
+            "tp8": {
+              "start": 9,
+              "end": 12,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          },
+          {
+            "course": "Machine Learning",
+            "day": "Monday",
+            "tp8": {
+              "start": 10,
+              "end": 12,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          },
+          {
+            "course": "Deep Learning",
+            "day": "Tuesday",
+            "tp8": {
+              "start": 14,
+              "end": 17,
+              "source": "TP8 SCHEDULE_DB"
+            },
+            "ocr": {
+              "start": null,
+              "end": null,
+              "source": "OCR absent"
+            },
+            "status": "CONFORME_OU_NON_VERIFIABLE"
+          }
+        ],
+        "sensor_context": null,
+        "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+        "proof_status": "PROVISOIRE"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "df4c2d8a-99ec-4b12-9434-ae7121e65e34",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "CALL-FOR-PROPOSALS",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "content": {
+        "task": "Extraire les horaires du planning scanné",
+        "mandatory": "OCR/vision + horaires structurés",
+        "proposal": {
+          "agent": "Document Agent",
+          "cost": 3,
+          "delay": 2,
+          "ocr": true,
+          "ocr_quality": "good",
+          "available": true
+        }
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "8d149285-b5c0-48be-bd73-031ef4925c5e",
+      "sender": "Supervisor Agent",
+      "receiver": "Multimodal / OCR Agent",
+      "performative": "CALL-FOR-PROPOSALS",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "content": {
+        "task": "Extraire les horaires du planning scanné",
+        "mandatory": "OCR/vision + horaires structurés",
+        "proposal": {
+          "agent": "Multimodal / OCR Agent",
+          "cost": 5,
+          "delay": 2,
+          "ocr": true,
+          "ocr_quality": "very good",
+          "available": true
+        }
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "2c977ddc-c532-49ff-aa46-8c2eabb392c4",
+      "sender": "Supervisor Agent",
+      "receiver": "Planning & Course Agent",
+      "performative": "CALL-FOR-PROPOSALS",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "content": {
+        "task": "Extraire les horaires du planning scanné",
+        "mandatory": "OCR/vision + horaires structurés",
+        "proposal": {
+          "agent": "Planning & Course Agent",
+          "cost": 2,
+          "delay": 1,
+          "ocr": false,
+          "ocr_quality": "none",
+          "available": true
+        }
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "129ef096-c0f9-46bc-8c78-978b24734e4d",
+      "sender": "Supervisor Agent",
+      "receiver": "Document Agent",
+      "performative": "REFUSE",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "content": {
+        "task_status": "REFUSED",
+        "reason": "Qualité OCR supérieure proposée par un autre candidat"
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "3b7369e4-330e-4602-9d6f-3742b136d1b9",
+      "sender": "Supervisor Agent",
+      "receiver": "Multimodal / OCR Agent",
+      "performative": "ACCEPT-PROPOSAL",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "content": {
+        "task_status": "SELECTED",
+        "result": "Attribution enregistrée au Multimodal / OCR Agent"
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "61faf6a9-626a-4c7e-98a9-2d0dc2bcbdfa",
+      "sender": "Supervisor Agent",
+      "receiver": "Planning & Course Agent",
+      "performative": "REFUSE",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "606597c9-29f9-42ae-85cd-16ebd8665f44",
+      "content": {
+        "task_status": "REFUSED",
+        "reason": "Compétence OCR obligatoire absente"
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "801cc7a8-5490-406b-ae9e-d6d8f02aba63",
+      "sender": "Supervisor Agent",
+      "receiver": "Multimodal / OCR Agent",
+      "performative": "REQUEST",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "f12393b4-6f04-4879-b814-dc4adb984cc5",
+      "content": {
+        "task": "extract_structured_schedule",
+        "image_path": null,
+        "format": "course,day,start,end,confidence"
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "b174eac8-c01d-43f6-af01-f9537e4cc3bd",
+      "sender": "Multimodal / OCR Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "REFUSE",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "f12393b4-6f04-4879-b814-dc4adb984cc5",
+      "content": {
+        "task_status": "NEEDS_REVIEW",
+        "artifact": {
+          "success": false,
+          "raw_text": "",
+          "structured": [],
+          "uncertain_fields": [
+            "Planning or image not extracted"
+          ],
+          "source": "texte fourni",
+          "status": "NEEDS_REVIEW"
+        }
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "ERROR"
+    },
+    {
+      "message_id": "95463d81-04e0-4c2d-9cb2-c9bcbe2f1c3d",
+      "sender": "Supervisor Agent",
+      "receiver": "Validation Agent",
+      "performative": "REQUEST",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "31ba66cd-a06c-4866-81cb-2f3344ed70d3",
+      "content": {
+        "task": "compare_and_validate",
+        "sources": [
+          "TP8",
+          "TP7",
+          "OCR"
+        ],
+        "required_decision": "human_validation"
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    },
+    {
+      "message_id": "20b63345-d750-46c6-ab93-6ee9ae803e22",
+      "sender": "Validation Agent",
+      "receiver": "Supervisor Agent",
+      "performative": "INFORM",
+      "context_id": "263b60f0-d912-435c-ad2a-78e3aa571e77",
+      "correlation_id": "31ba66cd-a06c-4866-81cb-2f3344ed70d3",
+      "content": {
+        "task_status": "DONE",
+        "artifact": {
+          "success": true,
+          "contradictions": [],
+          "fusion_strategy": "Intermediate Fusion",
+          "source_comparison": [
+            {
+              "course": "AI Agentic",
+              "day": "Monday",
+              "tp8": {
+                "start": 9,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Machine Learning",
+              "day": "Monday",
+              "tp8": {
+                "start": 10,
+                "end": 12,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            },
+            {
+              "course": "Deep Learning",
+              "day": "Tuesday",
+              "tp8": {
+                "start": 14,
+                "end": 17,
+                "source": "TP8 SCHEDULE_DB"
+              },
+              "ocr": {
+                "start": null,
+                "end": null,
+                "source": "OCR absent"
+              },
+              "status": "CONFORME_OU_NON_VERIFIABLE"
+            }
+          ],
+          "sensor_context": null,
+          "decision": "EN_ATTENTE_VALIDATION_RESPONSABLE",
+          "proof_status": "PROVISOIRE"
+        }
+      },
+      "timestamp": "2026-12-06T16:27:46+00:00",
+      "status": "OK"
+    }
+  ],
+  "contradictions": [],
+  "final_report": "# Demande hors périmètre — Assistant TP9\n\n- Session: `263b60f0-d912-435c-ad2a-78e3aa571e77`\n- Demande reçue: OCR\n- Statut: REFUSÉ avec justification\n\n## Domaine pris en charge\n- Informations des trois cours du Master.\n- Volumes horaires et emploi du temps TP8.\n- Recherche dans les documents TP7.\n- Analyse OCR d'un planning provisoire.\n- Validation des écarts et alertes de salle.\n\n## Règle de sécurité\n- Aucun contenu hors périmètre n'a été inventé.\n- Une nouvelle demande doit concerner les cours, supports, horaires ou planning scanné."
+}

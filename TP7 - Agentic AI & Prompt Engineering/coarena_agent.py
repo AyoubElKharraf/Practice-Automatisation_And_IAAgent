@@ -178,12 +178,23 @@ class CoarenaAgent:
 
     def respond(self, request: str, json_output: bool = False) -> dict[str, Any] | str:
         classification, passages = self.local.retrieve(request)
+        has_session_context = bool(self.history) or "résumé" in request.lower() or "resume" in request.lower()
         context = "\n\n".join(
             f"[{passage.source}]\n{passage.text}" for passage in passages[:5]
         )
-        context = context or (
-            "Aucun passage pertinent. Tu dois indiquer que l'information est "
-            "absente et ne rien inventer."
+        if not context:
+            context = (
+                "Aucun passage documentaire du module pertinent."
+                if has_session_context
+                else "Aucun passage pertinent. Tu dois indiquer que l'information est absente et ne rien inventer."
+            )
+        memory_note = (
+            "\n\nRègle mémoire de session : si la question porte sur le groupe, le projet ou des éléments "
+            "donnés par l'utilisateur dans l'historique de conversation ou dans un résumé de session fourni dans la requête, "
+            "réponds à partir de cet historique/résumé sans prétendre que l'information est absente, et indique "
+            "« Mémoire de session / résumé fourni » dans la rubrique Source documentaire."
+            if has_session_context
+            else ""
         )
         output_instruction = (
             "Retourne uniquement un objet JSON valide avec exactement les clés "
@@ -194,7 +205,8 @@ class CoarenaAgent:
         )
         user_msg = (
             f"Question étudiante : {request}\n\n"
-            f"Passages récupérés et validés :\n{context}\n\n"
+            f"Passages récupérés et validés :\n{context}"
+            f"{memory_note}\n\n"
             f"{output_instruction}"
         )
         messages = [{"role": "system", "content": self.system_prompt}]

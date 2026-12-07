@@ -2,8 +2,10 @@ import unittest
 from pathlib import Path
 
 from multi_agent import (
+    ANNEXE_A_FIXTURE,
     SupervisorAgent,
     evaluate_activity_5,
+    export_deliverables,
     parse_planning_text,
 )
 from tools import COURSES_DB, SCHEDULE_DB
@@ -35,6 +37,8 @@ class TP9Tests(unittest.TestCase):
     def test_no_ocr_image(self):
         state, result = self.supervisor.run("Analysez l'annexe")
         self.assertIn(result["ocr"]["status"], {"NEEDS_REVIEW", "ERROR"})
+        self.assertNotIn("Demande hors périmètre", state.final_report)
+        self.assertIn("NEEDS_REVIEW", state.final_report)
 
     def test_parse_marks_unknown_fields(self):
         parsed = parse_planning_text("Machine Learning Monday 10h-12h")
@@ -148,6 +152,33 @@ class TP9Tests(unittest.TestCase):
         for comparison in benchmark["comparisons"]:
             self.assertIn("elapsed_seconds", comparison["multi_agent_tp9"])
             self.assertIn("traceability", comparison["multi_agent_tp9"])
+
+    def test_activity_6_reporter_and_deliverables(self):
+        import tempfile
+
+        state, result = self.supervisor.run(
+            "Préparez un bilan pédagogique complet",
+            raw_text=ANNEXE_A_FIXTURE,
+        )
+        self.assertIn("Report_Generator", [call["tool"] for call in state.tool_calls])
+        self.assertIn("Agents mobilisés:", state.final_report)
+        self.assertIn("49 h", state.final_report)
+        self.assertIn("Divergences entre les sources", state.final_report)
+        self.assertIn("Validation humaine obligatoire", state.final_report)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            exported = export_deliverables(Path(tmpdir))
+            self.assertTrue(exported["success"])
+            self.assertTrue(Path(exported["coordination"]).exists())
+            self.assertTrue(Path(exported["multimodal"]).exists())
+            self.assertTrue(Path(exported["rapport"]).exists())
+
+    def test_greeting_friendly_response(self):
+        for phrase in ("salut", "Présentez Vous", "que pouvez-vous faire"):
+            state, result = self.supervisor.run(phrase)
+            self.assertTrue(result["success"])
+            self.assertIn("Assistant pédagogique multi-agents", state.final_report)
+            self.assertNotIn("REFUSÉ", state.final_report)
 
 
 if __name__ == "__main__":

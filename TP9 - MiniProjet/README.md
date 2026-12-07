@@ -3,6 +3,7 @@
 ## Exécution
 
 ```powershell
+(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& "c:\Users\DELL\Documents\Master\Master_M2I\SEMESTRE 3\Module 7 - Automatisation IA_Agent\TPs\.venv\Scripts\Activate.ps1")
 cd "TP9 - MiniProjet"
 python -m pip install -r requirements.txt
 python -m streamlit run app.py

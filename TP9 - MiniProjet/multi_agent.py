@@ -211,12 +211,21 @@ class MultimodalOCRAgent:
                     })
                 return result
         structured = parse_planning_text(text)
+        source = (
+            f"planning provisoire ({image_path.name})"
+            if image_path
+            else (
+                ANNEXE_A_SOURCE
+                if text == ANNEXE_A_FIXTURE.strip()
+                else "planning provisoire (texte fourni)"
+            )
+        )
         result = {
             "success": bool(structured),
             "raw_text": text,
             "structured": structured,
             "uncertain_fields": [] if structured else ["Planning or image not extracted"],
-            "source": str(image_path) if image_path else "texte fourni",
+            "source": source,
             "status": "DONE" if structured else "NEEDS_REVIEW",
         }
         state.ocr_result = result
@@ -372,6 +381,22 @@ class ReporterAgent:
     name = "Reporter Agent"
 
     def run(self, state: SharedState) -> dict[str, Any]:
+        if state.intent.get("greeting"):
+            report = "\n".join([
+                "Bonjour ! Je suis votre **Assistant pédagogique multi-agents (TP 9)**.",
+                "",
+                "Je coordonne 7 agents spécialisés (`Supervisor`, `Document TP7`, `Planning TP8`, `OCR Multimodal`, `Classroom Sensor`, `Validation` et `Reporter`) pour vous aider sur :",
+                "- **Cours & volumes horaires TP8** : calculer les heures de *AI Agentic*, *Machine Learning* et *Deep Learning* (total 49 h).",
+                "- **Emploi du temps & conflits** : analyser les chevauchements du *Monday* et du *Tuesday*.",
+                "- **Supports TP7** : retrouver les consignes, calendriers et descriptifs dans la base documentaire.",
+                "- **Planning scanné (OCR)** : joignez une image ou un fichier texte via le bouton **`+`** ci-dessous pour comparer avec le planning officiel.",
+                "- **Bilan complet & validation** : générer un rapport synthétique avec contrôle humain obligatoire.",
+                "",
+                "Comment puis-je vous aider ?",
+            ])
+            state.final_report = report
+            return {"success": True, "report": report}
+
         if not state.intent.get("supported", True):
             report = "\n".join([
                 "# Demande hors périmètre — Assistant TP9",
@@ -397,12 +422,31 @@ class ReporterAgent:
         courses = state.course_results.get("courses", [])
         monday = state.schedule_results.get("monday", {})
         tuesday = state.schedule_results.get("tuesday", {})
+        agents_mobilises = list(state.intent.get("executed_tasks", [])) + [
+            "Validation Agent",
+            "Reporter Agent",
+        ]
+        tp8_report_call = CATALOG.execute("Report_Generator")
+        state.tool_calls.append({
+            "tool": "Report_Generator",
+            "arguments": {},
+            "result": tp8_report_call,
+        })
+        unfinished_tasks = [
+            f"{task_name} ({info.get('agent')} : {info.get('status')})"
+            for task_name, info in state.tasks.items()
+            if task_name != "report" and info.get("status") not in {"DONE", "SKIPPED"}
+        ]
+
         lines = [
             "# Rapport pédagogique — Mini Projet TP9",
             "",
+            "## 0. Résumé de la demande et agents mobilisés",
             f"- Session: `{state.session_id}`",
             f"- Demande: {state.request}",
-            "- Organisation: superviseur centralisé, agents spécialisés",
+            "- Organisation: superviseur centralisé hiérarchique (`Supervisor Agent`), workers parallèles",
+            f"- Agents mobilisés: {', '.join(agents_mobilises)}",
+            "- Outil TP8 appelé par le Reporter: `Report_Generator`",
         ]
         if _is_unknown_information_request(state.request):
             lines += [
@@ -411,59 +455,108 @@ class ReporterAgent:
                 "- L'information demandée ne figure dans aucun document fourni.",
                 "- Aucune valeur n'a été inventée.",
             ]
-        lines += ["", "## 1. Volumes horaires"]
-        for course in courses:
-            lines.append(
-                f"- {course['course']}: {course['sessions']} séances × "
-                f"{course['hours_per_session']} h = {course['total_hours']} h"
-            )
-        lines.append(f"- **Total: {state.course_results.get('total_hours', 0)} h**")
+        doc_evidence = state.document_results.get("evidence", [])
+        if doc_evidence:
+            lines += ["", "## Preuves documentaires TP7"]
+            for ev in doc_evidence[:3]:
+                lines.append(
+                    f"- **{ev.get('source')}** (v{ev.get('version', 1)}) : {ev.get('excerpt')}"
+                )
+        lines += ["", "## 1. Volumes horaires (TP8)"]
+        if courses:
+            for course in courses:
+                lines.append(
+                    f"- {course['course']}: {course['sessions']} séances × "
+                    f"{course['hours_per_session']} h = {course['total_hours']} h"
+                )
+            lines.append(f"- **Total: {state.course_results.get('total_hours', 0)} h**")
+        else:
+            lines.append("- Sous-tâche non déclenchée pour cette requête (total TP8 officiel : 49 h).")
+
         lines += [
             "",
             "## 2. Conflits dans la source structurée TP8",
             f"- Monday: {monday.get('conflicts', []) or 'aucun conflit'}",
             f"- Tuesday: {tuesday.get('conflicts', []) or 'aucun conflit'}",
             "",
+            "### Sortie brute `Report_Generator` (outil TP8)",
+            "```text",
+            tp8_report_call.get("report", "").strip(),
+            "```",
+            "",
             "## 3. Planning provisoire OCR",
         ]
         if state.ocr_result:
             lines.append(f"- Source: {state.ocr_result.get('source')}")
+            lines.append(f"- Statut OCR: {state.ocr_result.get('status')}")
             lines.append(f"- Texte brut: {state.ocr_result.get('raw_text', '') or '(aucun texte extrait)'}")
             lines.append(f"- Structuré: {state.ocr_result.get('structured', [])}")
         else:
             lines.append("- Image/annexe non fournie.")
-        lines += ["", "## 4. Contradictions"]
+
+        lines += ["", "## 4. Divergences entre les sources, provenance et validation"]
         if state.contradictions:
             for item in state.contradictions:
                 lines.append(
-                    f"- {item['course']} - {item['day']}: TP8={item['tp8']} / OCR={item['ocr']} [{item['status']}]"
+                    f"- {item['course']} - {item['day']}: TP8={item['tp8']} / OCR={item['ocr']} "
+                    f"| Provenance: TP8 SCHEDULE_DB vs {item['ocr'].get('source')} | Statut: [{item['status']}]"
                 )
         else:
             lines.append("- Aucun écart vérifiable sans planning OCR fiable.")
+        if state.validation:
+            lines.append(
+                f"- Stratégie de fusion: {state.validation.get('fusion_strategy')} "
+                f"| Statut global: {state.validation.get('decision')}"
+            )
+
         lines += [
             "",
-            "## 5. Mesures de salle",
+            "## 5. Mesures de salle (IoT simulé)",
             f"- Constats: {state.sensor_result.get('alerts', [])}",
             f"- Horodatage/source: {state.sensor_result.get('timestamp')} / {state.sensor_result.get('source')}",
             f"- Proposition: {state.sensor_result.get('contextual_proposal', {}).get('proposed_actions', [])}",
-            "- Aucune commande physique.",
+            "- Aucune commande physique exécutée.",
             "",
-            "## 6. Décisions en attente",
+            "## 6. Erreurs éventuelles, tâches non terminées et décisions en attente",
+            f"- Erreurs / escalades: {state.escalations if state.escalations else 'Aucune erreur critique'}",
+            f"- Tâches non terminées: {unfinished_tasks if unfinished_tasks else 'Aucune'}",
             "- Validation humaine obligatoire avant toute modification du planning officiel.",
-            "- Une notification réelle et une action administrative restent désactivées.",
+            "- Notification réelle et action administrative désactivées dans ce prototype.",
             "",
-            "## 7. Preuves",
+            "## 7. Preuves et traçabilité",
             f"- Messages inter-agents: {len(state.messages)}",
-            "- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image OCR uploadée ou absente.",
+            f"- Outils appelés ({len(state.tool_calls)}): {[c.get('tool') for c in state.tool_calls]}",
+            "- Provenance: TP8 SCHEDULE_DB, TP7 knowledge_base, image/fixture OCR provisoire.",
         ]
         report = "\n".join(lines)
         state.final_report = report
-        return {"success": True, "report": report}
+        return {"success": True, "report": report, "tp8_report_generator": tp8_report_call}
 
 
 def _is_unknown_information_request(request: str) -> bool:
     text = request.lower()
     return "quantum" in text or "couleur" in text
+
+
+def _is_greeting_or_help(request: str) -> bool:
+    import unicodedata
+    norm = unicodedata.normalize("NFKD", request.lower())
+    no_accents = "".join(c for c in norm if not unicodedata.combining(c))
+    cleaned = re.sub(r"[^\w\s]", " ", no_accents)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    greetings = {
+        "salut", "bonjour", "bonsoir", "coucou", "hi", "hello", "hey",
+        "slt", "merci", "thanks", "aide", "help", "qui es tu", "qui etes vous",
+        "presente toi", "presentez vous", "tu es qui", "que fais tu",
+        "que peux tu faire", "que pouvez vous faire", "que savez vous faire",
+        "que sais tu faire", "comment ca marche", "comment fonctionne",
+        "a quoi sers tu", "a quoi servez vous", "quel est ton role",
+        "quelle est ta mission", "ca va",
+    }
+    return cleaned in greetings or any(
+        cleaned.startswith(g + " ")
+        for g in ("salut", "bonjour", "bonsoir", "hi", "hello", "coucou", "presente", "presentez")
+    )
 
 
 def build_pedagogical_plan(request: str, multimodal_requested: bool = False) -> dict[str, Any]:
@@ -476,23 +569,26 @@ def build_pedagogical_plan(request: str, multimodal_requested: bool = False) -> 
     )
     document_terms = ("document", "source", "base", "infor", "preuve", "bilan", "rapport")
     sensor_terms = ("salle", "co2", "occupation", "bruit", "projecteur", "capteur")
+    ocr_terms = ("ocr", "image", "scan", "annexe")
 
-    supported = any(term in text for term in course_terms + planning_terms + document_terms + sensor_terms)
+    supported = (
+        multimodal_requested
+        or any(term in text for term in course_terms + planning_terms + document_terms + sensor_terms + ocr_terms)
+    )
     complete_report = any(term in text for term in ("bilan", "rapport", "prépare", "prepare", "toutes", "complet"))
+    greeting = not (supported or complete_report) and _is_greeting_or_help(request)
     intent = {
         "documents": complete_report or any(term in text for term in document_terms + course_terms),
         "planning": complete_report or any(term in text for term in planning_terms + course_terms),
         "ocr": (
             complete_report
             or multimodal_requested
-            or "ocr" in text
-            or "image" in text
-            or "scan" in text
-            or "annexe" in text
+            or any(term in text for term in ocr_terms)
         ),
         "sensor": complete_report or any(term in text for term in sensor_terms),
         "complete_report": complete_report,
-        "supported": supported or complete_report,
+        "greeting": greeting,
+        "supported": supported or complete_report or greeting,
     }
     intent["executed_tasks"] = [name for name, enabled in (
         ("Document Agent", intent["documents"]),
@@ -720,6 +816,7 @@ class SupervisorAgent:
         state.tasks["validation"]["status"] = "RUNNING"
         validation_result = validation.run(state, bus=self.bus)
         state.tasks["validation"]["status"] = "DONE"
+        state.messages = self.bus.messages
         state.tasks["report"]["status"] = "RUNNING"
         report_result = reporter.run(state)
         state.tasks["report"]["status"] = "DONE"
@@ -769,7 +866,7 @@ class SupervisorAgent:
             "sensor": sensor_result,
             "validation": validation_result,
             "report": report_result,
-            "contract_net": state.contract_net or run_contract_net(state, self.bus),
+            "contract_net": state.contract_net or run_contract_net(state, None),
             "tasks": state.tasks,
             "handoffs": state.handoffs,
             "escalations": state.escalations,
@@ -1012,3 +1109,58 @@ def run_contract_net(state: SharedState | None = None, bus: CommunicationBus | N
                     },
                 )
     return contract
+
+
+def export_deliverables(output_dir: Path | None = None) -> dict[str, Any]:
+    """Régénère les livrables JSON et le rapport final de l'Activité 6."""
+    base_dir = output_dir or ROOT
+    livrables_dir = base_dir / "livrables"
+    livrables_dir.mkdir(parents=True, exist_ok=True)
+
+    supervisor = SupervisorAgent()
+    scenario_request = (
+        "Préparez un bilan pédagogique complet : supports TP7, volumes horaires, "
+        "conflits Monday/Tuesday, analyse OCR de l'annexe, mesures de salle et validation."
+    )
+    state, output = supervisor.run(scenario_request, raw_text=ANNEXE_A_FIXTURE)
+
+    coordination_payload = {
+        "session_id": state.session_id,
+        "request": state.request,
+        "architecture": output["architecture"],
+        "tasks": state.tasks,
+        "handoffs": state.handoffs,
+        "contract_net": state.contract_net,
+        "messages": state.messages,
+        "escalations": state.escalations,
+    }
+    multimodal_payload = {
+        "annexe": "Image originale absente du PDF ; fixture texte utilisée.",
+        "fusion_strategy": state.validation.get("fusion_strategy", "Intermediate Fusion"),
+        "ocr": state.ocr_result,
+        "source_comparison": state.validation.get("source_comparison", []),
+        "contradictions": state.contradictions,
+        "sensor": state.sensor_result,
+    }
+
+    coord_path = livrables_dir / "coordination.json"
+    multi_path = livrables_dir / "multimodal.json"
+    report_path = base_dir / "rapport_tp9.md"
+
+    coord_path.write_text(
+        json.dumps(coordination_payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    multi_path.write_text(
+        json.dumps(multimodal_payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    report_path.write_text(state.final_report + "\n", encoding="utf-8")
+
+    return {
+        "success": True,
+        "session_id": state.session_id,
+        "coordination": str(coord_path),
+        "multimodal": str(multi_path),
+        "rapport": str(report_path),
+    }
