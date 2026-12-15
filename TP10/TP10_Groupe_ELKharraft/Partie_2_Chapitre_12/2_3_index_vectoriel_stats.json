@@ -1,0 +1,18 @@
+{
+  "section": "2.3 - Index vectoriel et filtres de métadonnées",
+  "embedding_model": "TF-IDF Dense/Semantic Local Index (TP7/TP9 corpus)",
+  "documents_count": 7,
+  "segments_count": 7,
+  "vectors_count": 7,
+  "metadata_filters": [
+    "support_cours",
+    "planning_structure",
+    "planning_provisoire_ocr"
+  ],
+  "isolation_test": {
+    "private_space": "espace_prive_admin",
+    "query_from": "espace_etudiant",
+    "visible_segments": 0,
+    "status": "ISOLATION_VERIFIEE"
+  }
+}

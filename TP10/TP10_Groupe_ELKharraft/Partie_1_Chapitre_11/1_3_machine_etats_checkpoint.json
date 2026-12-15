@@ -1,0 +1,88 @@
+{
+  "states": [
+    "CREATED",
+    "VALIDATING",
+    "RUNNING",
+    "WAITING_APPROVAL",
+    "COMPLETED",
+    "FAILED",
+    "CANCELLED"
+  ],
+  "transitions_autorisees": {
+    "CREATED": [
+      "VALIDATING",
+      "CANCELLED"
+    ],
+    "VALIDATING": [
+      "RUNNING",
+      "FAILED",
+      "CANCELLED"
+    ],
+    "RUNNING": [
+      "WAITING_APPROVAL",
+      "COMPLETED",
+      "FAILED",
+      "CANCELLED"
+    ],
+    "WAITING_APPROVAL": [
+      "RUNNING",
+      "COMPLETED",
+      "CANCELLED"
+    ],
+    "COMPLETED": [],
+    "FAILED": [
+      "RUNNING"
+    ],
+    "CANCELLED": []
+  },
+  "regle_blocage_completed": "Passage à COMPLETED interdit si branche obligatoire en cours ou divergence non validée.",
+  "checkpoint": {
+    "enabled": true,
+    "checkpoint_point": "after_join_barrier_collection",
+    "checkpoint_id": "chk_tp10_collecte_001",
+    "persisted_fields": [
+      "course_results",
+      "schedule_results",
+      "document_results",
+      "ocr_result"
+    ]
+  },
+  "execution_history": [
+    {
+      "step": 1,
+      "state": "CREATED",
+      "event": "Demande reçue",
+      "timestamp": "2026-12-15T11:25:00Z"
+    },
+    {
+      "step": 2,
+      "state": "VALIDATING",
+      "event": "Vérification des droits et entrées OK",
+      "timestamp": "2026-12-15T11:25:01Z"
+    },
+    {
+      "step": 3,
+      "state": "RUNNING",
+      "event": "Exécution parallèle Document + Planning + OCR",
+      "timestamp": "2026-12-15T11:25:02Z"
+    },
+    {
+      "step": 4,
+      "state": "RUNNING",
+      "event": "Checkpoint chk_tp10_collecte_001 sauvegardé après collecte",
+      "timestamp": "2026-12-15T11:25:04Z"
+    },
+    {
+      "step": 5,
+      "state": "WAITING_APPROVAL",
+      "event": "Divergence OCR détectée (Machine Learning lundi) -> attente validation",
+      "timestamp": "2026-12-15T11:25:05Z"
+    },
+    {
+      "step": 6,
+      "state": "COMPLETED",
+      "event": "Validation humaine reçue, rapport final généré",
+      "timestamp": "2026-12-15T11:25:12Z"
+    }
+  ]
+}

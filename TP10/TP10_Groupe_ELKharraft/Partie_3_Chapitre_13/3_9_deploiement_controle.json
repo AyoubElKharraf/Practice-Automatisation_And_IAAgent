@@ -1,0 +1,17 @@
+{
+  "section": "3.9 - Déploiement contrôlé sur le PC",
+  "mode": "Exécution locale contrôlée (application TP 9 Streamlit + environnement .venv)",
+  "docker_detected": "Docker version 29.10.1, build c48360f",
+  "dockerfile_created": false,
+  "command_de_lancement": ".\\.venv\\Scripts\\python.exe -m streamlit run \"TP9 - MiniProjet\\app.py\" --server.port 8501",
+  "resource_limits_config": {
+    "cpu_limit": "1.0 vCPU (recommandé en conteneur)",
+    "memory_limit": "512 MB (recommandé en conteneur)"
+  },
+  "checks": {
+    "tp9_unit_tests": "17/17 tests passés (test_tp9.py)",
+    "secrets_in_logs": false,
+    "pii_in_shared_files": false,
+    "clean_shutdown": "Arrêt propre vérifié (Ctrl+C / Stop-Process)"
+  }
+}

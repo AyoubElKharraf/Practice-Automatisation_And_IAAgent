@@ -1,0 +1,48 @@
+{
+  "section": "1.5 - Patterns d'orchestration",
+  "parallel_branches": [
+    "Document Agent",
+    "Planning & Course Agent",
+    "Multimodal / OCR Agent"
+  ],
+  "synchronization_barrier": "Validation Agent attend les 3 branches avant comparaison",
+  "conditional_branch": {
+    "condition": "divergence_detected == True",
+    "target_state": "WAITING_APPROVAL"
+  },
+  "correction_loop": {
+    "max_attempts": 2,
+    "attempts_used": 1,
+    "status": "CONVERGED"
+  },
+  "event_trigger": {
+    "event": "new_test_schedule_version_uploaded",
+    "action": "retrigger_workflow_verification"
+  },
+  "observed_tasks_from_tp9": {
+    "document_search": {
+      "agent": "Document Agent",
+      "status": "DONE"
+    },
+    "planning_calculation": {
+      "agent": "Planning & Course Agent",
+      "status": "DONE"
+    },
+    "ocr_extraction": {
+      "agent": "Multimodal / OCR Agent",
+      "status": "DONE"
+    },
+    "sensor_analysis": {
+      "agent": "Classroom Sensor Agent",
+      "status": "DONE"
+    },
+    "validation": {
+      "agent": "Validation Agent",
+      "status": "DONE"
+    },
+    "report": {
+      "agent": "Reporter Agent",
+      "status": "DONE"
+    }
+  }
+}

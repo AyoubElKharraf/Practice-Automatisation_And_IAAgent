@@ -1,0 +1,293 @@
+{
+  "section": "2.4 - Recherche vectorielle, lexicale, hybride et reranking",
+  "comparisons": [
+    {
+      "query": "AI Agentic",
+      "top5_vector": [
+        {
+          "chunk_id": "planning_provisoire_ocr_annexe_a.txt#c1",
+          "type": "planning_provisoire_ocr",
+          "status": "provisoire",
+          "vector_score": 0.2851,
+          "lexical_score": 1.0,
+          "hybrid_score": 0.5711,
+          "rerank_score": 0.7211
+        },
+        {
+          "chunk_id": "planning_structure_tp8.json#c1",
+          "type": "planning_structure",
+          "status": "officiel",
+          "vector_score": 0.2212,
+          "lexical_score": 1.0,
+          "hybrid_score": 0.5327,
+          "rerank_score": 0.6827
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v1.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v2.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        },
+        {
+          "chunk_id": "DEMO_consigne_tp.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        }
+      ],
+      "top5_lexical": [
+        {
+          "chunk_id": "planning_structure_tp8.json#c1",
+          "type": "planning_structure",
+          "status": "officiel",
+          "vector_score": 0.2212,
+          "lexical_score": 1.0,
+          "hybrid_score": 0.5327,
+          "rerank_score": 0.6827
+        },
+        {
+          "chunk_id": "planning_provisoire_ocr_annexe_a.txt#c1",
+          "type": "planning_provisoire_ocr",
+          "status": "provisoire",
+          "vector_score": 0.2851,
+          "lexical_score": 1.0,
+          "hybrid_score": 0.5711,
+          "rerank_score": 0.7211
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v1.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v2.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        },
+        {
+          "chunk_id": "DEMO_consigne_tp.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        }
+      ],
+      "top5_hybrid_reranked": [
+        {
+          "chunk_id": "planning_provisoire_ocr_annexe_a.txt#c1",
+          "type": "planning_provisoire_ocr",
+          "status": "provisoire",
+          "vector_score": 0.2851,
+          "lexical_score": 1.0,
+          "hybrid_score": 0.5711,
+          "rerank_score": 0.7211
+        },
+        {
+          "chunk_id": "planning_structure_tp8.json#c1",
+          "type": "planning_structure",
+          "status": "officiel",
+          "vector_score": 0.2212,
+          "lexical_score": 1.0,
+          "hybrid_score": 0.5327,
+          "rerank_score": 0.6827
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v1.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v2.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        },
+        {
+          "chunk_id": "DEMO_consigne_tp.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.0
+        }
+      ]
+    },
+    {
+      "query": "Quel est le volume horaire du cours consacré aux agents intelligents ?",
+      "top5_vector": [
+        {
+          "chunk_id": "DEMO_descriptif_module.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.1764,
+          "lexical_score": 0.1818,
+          "hybrid_score": 0.1786,
+          "rerank_score": 0.1786
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v1.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.1107,
+          "lexical_score": 0.1818,
+          "hybrid_score": 0.1391,
+          "rerank_score": 0.1391
+        },
+        {
+          "chunk_id": "DEMO_consigne_tp.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0982,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0953,
+          "rerank_score": 0.0953
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v2.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0824,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0858,
+          "rerank_score": 0.0858
+        },
+        {
+          "chunk_id": "README.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0336,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0565,
+          "rerank_score": 0.0565
+        }
+      ],
+      "top5_lexical": [
+        {
+          "chunk_id": "DEMO_calendrier_v1.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.1107,
+          "lexical_score": 0.1818,
+          "hybrid_score": 0.1391,
+          "rerank_score": 0.1391
+        },
+        {
+          "chunk_id": "DEMO_descriptif_module.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.1764,
+          "lexical_score": 0.1818,
+          "hybrid_score": 0.1786,
+          "rerank_score": 0.1786
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v2.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0824,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0858,
+          "rerank_score": 0.0858
+        },
+        {
+          "chunk_id": "DEMO_consigne_tp.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0982,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0953,
+          "rerank_score": 0.0953
+        },
+        {
+          "chunk_id": "README.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0336,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0565,
+          "rerank_score": 0.0565
+        }
+      ],
+      "top5_hybrid_reranked": [
+        {
+          "chunk_id": "DEMO_descriptif_module.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.1764,
+          "lexical_score": 0.1818,
+          "hybrid_score": 0.1786,
+          "rerank_score": 0.1786
+        },
+        {
+          "chunk_id": "planning_structure_tp8.json#c1",
+          "type": "planning_structure",
+          "status": "officiel",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.15
+        },
+        {
+          "chunk_id": "planning_provisoire_ocr_annexe_a.txt#c1",
+          "type": "planning_provisoire_ocr",
+          "status": "provisoire",
+          "vector_score": 0.0,
+          "lexical_score": 0.0,
+          "hybrid_score": 0.0,
+          "rerank_score": 0.15
+        },
+        {
+          "chunk_id": "DEMO_calendrier_v1.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.1107,
+          "lexical_score": 0.1818,
+          "hybrid_score": 0.1391,
+          "rerank_score": 0.1391
+        },
+        {
+          "chunk_id": "DEMO_consigne_tp.md#c1",
+          "type": "support_cours",
+          "status": "officiel",
+          "vector_score": 0.0982,
+          "lexical_score": 0.0909,
+          "hybrid_score": 0.0953,
+          "rerank_score": 0.0953
+        }
+      ]
+    }
+  ]
+}

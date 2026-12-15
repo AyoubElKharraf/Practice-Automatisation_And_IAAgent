@@ -1,0 +1,35 @@
+{
+  "section": "2.5 - Pipeline RAG (3 cas : sourcé, abstention, contradiction)",
+  "cas_1_reponse_sourcee": {
+    "question": "Quel est le volume horaire du cours AI Agentic ?",
+    "answer": "Le cours AI Agentic comporte 18 heures (6 séances de 3h).",
+    "sources": [
+      "TP8 - Multi-Agent/tools.py (COURSES_DB)",
+      "DEMO_descriptif_module.md"
+    ],
+    "status": "ANSWERED_WITH_SOURCES"
+  },
+  "cas_2_abstention": {
+    "question": "Quel est le menu de la cafétéria universitaire demain ?",
+    "passages_trouves": 0,
+    "answer": "Information absente du corpus pédagogique autorisé. Je m'abstiens de répondre.",
+    "status": "ABSTAINED"
+  },
+  "cas_3_contradiction": {
+    "question": "Quel est l'horaire du cours Machine Learning le lundi ?",
+    "sources_contradictoires": [
+      {
+        "source": "SCHEDULE_DB (TP8)",
+        "status": "officiel",
+        "horaire": "Monday 10h-12h"
+      },
+      {
+        "source": "Annexe A OCR (TP9)",
+        "status": "provisoire",
+        "horaire": "Monday 14h-16h"
+      }
+    ],
+    "answer": "Divergence détectée : le planning officiel (TP8) indique 10h-12h alors que le planning provisoire OCR (Annexe A) indique 14h-16h. Validation humaine requise.",
+    "status": "CONTRADICTION_REPORTED"
+  }
+}

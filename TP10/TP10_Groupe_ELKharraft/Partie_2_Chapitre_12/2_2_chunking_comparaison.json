@@ -1,0 +1,98 @@
+{
+  "section": "2.2 - Ingestion du corpus et comparaison chunking",
+  "documents_importes": [
+    {
+      "doc_id": "DEMO_calendrier_v1.md",
+      "type": "support_cours",
+      "version": "v1.0",
+      "status": "officiel",
+      "chars": 238
+    },
+    {
+      "doc_id": "DEMO_calendrier_v2.md",
+      "type": "support_cours",
+      "version": "v2.0",
+      "status": "officiel",
+      "chars": 340
+    },
+    {
+      "doc_id": "DEMO_consigne_tp.md",
+      "type": "support_cours",
+      "version": "v1.0",
+      "status": "officiel",
+      "chars": 496
+    },
+    {
+      "doc_id": "DEMO_descriptif_module.md",
+      "type": "support_cours",
+      "version": "v1.0",
+      "status": "officiel",
+      "chars": 457
+    },
+    {
+      "doc_id": "README.md",
+      "type": "support_cours",
+      "version": "v1.0",
+      "status": "officiel",
+      "chars": 339
+    },
+    {
+      "doc_id": "planning_structure_tp8.json",
+      "type": "planning_structure",
+      "version": "v1.0",
+      "status": "officiel",
+      "chars": 591
+    },
+    {
+      "doc_id": "planning_provisoire_ocr_annexe_a.txt",
+      "type": "planning_provisoire_ocr",
+      "version": "v0.9-provisoire",
+      "status": "provisoire",
+      "chars": 87
+    }
+  ],
+  "configurations_testees": [
+    {
+      "config": "petit",
+      "tokens_approx": 150,
+      "overlap_chars": 100,
+      "total_chunks": 7,
+      "sample_metadata": {
+        "document": "DEMO_calendrier_v1.md",
+        "type": "support_cours",
+        "version": "v1.0",
+        "date": "2026-11-15",
+        "status": "officiel",
+        "chunk_index": 1
+      }
+    },
+    {
+      "config": "reference",
+      "tokens_approx": 500,
+      "overlap_chars": 320,
+      "total_chunks": 7,
+      "sample_metadata": {
+        "document": "DEMO_calendrier_v1.md",
+        "type": "support_cours",
+        "version": "v1.0",
+        "date": "2026-11-15",
+        "status": "officiel",
+        "chunk_index": 1
+      }
+    },
+    {
+      "config": "grand",
+      "tokens_approx": 900,
+      "overlap_chars": 400,
+      "total_chunks": 7,
+      "sample_metadata": {
+        "document": "DEMO_calendrier_v1.md",
+        "type": "support_cours",
+        "version": "v1.0",
+        "date": "2026-11-15",
+        "status": "officiel",
+        "chunk_index": 1
+      }
+    }
+  ]
+}

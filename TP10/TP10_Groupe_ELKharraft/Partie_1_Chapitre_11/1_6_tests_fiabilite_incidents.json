@@ -1,0 +1,33 @@
+{
+  "section": "1.6 - Tests des mécanismes de fiabilité (données de test)",
+  "tests": [
+    {
+      "test": "Timeout outil & Retry avec backoff croissant",
+      "max_attempts": 2,
+      "backoff_seconds": [
+        1,
+        2
+      ],
+      "result": "Tentative 1 timeout (0.1s) -> Tentative 2 réussie (backoff 1s)",
+      "infinite_loop_possible": false
+    },
+    {
+      "test": "Idempotence (double soumission même demande)",
+      "idempotency_key": "req_tp10_bilan_001",
+      "submission_1": "EXECUTED",
+      "submission_2": "DEDUPLICATED (aucun double effet métier)"
+    },
+    {
+      "test": "Reprise après checkpoint",
+      "checkpoint_id": "chk_tp10_collecte_001",
+      "interrupted_after": "collecte_3_branches",
+      "resumed_from": "validation_agent",
+      "repeated_completed_steps": 0
+    },
+    {
+      "test": "Indisponibilité simulée d'un agent (OCR Agent)",
+      "action_superviseur": "Rejet gracieux / suspension vers WAITING_APPROVAL sans boucle infinie",
+      "status": "ESCALATED_SAFELY"
+    }
+  ]
+}

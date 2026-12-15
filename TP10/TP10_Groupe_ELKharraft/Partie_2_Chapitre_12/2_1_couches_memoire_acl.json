@@ -1,0 +1,63 @@
+{
+  "section": "2.1 - Couches de mémoire et contrôle d'accès",
+  "espaces_memoire": {
+    "memoire_locale_session": {
+      "scope": "par_agent",
+      "ttl": "session"
+    },
+    "etat_partage": {
+      "scope": "SharedState (Supervisor + workers)",
+      "ttl": "workflow"
+    },
+    "memoire_persistante_validee": {
+      "scope": "global",
+      "status_filter": "officiel"
+    },
+    "memoire_provisoire": {
+      "scope": "quarantaine",
+      "status_filter": "provisoire_ou_incertain"
+    },
+    "historique_evenements": {
+      "scope": "audit_append_only"
+    }
+  },
+  "entree_test": {
+    "id": "mem_test_001",
+    "fact": "Le cours AI Agentic comporte 18h (6 séances de 3h).",
+    "source": "TP8 - Multi-Agent/tools.py",
+    "owner": "Planning & Course Agent",
+    "date": "2026-12-15",
+    "version": "1.0",
+    "validity": "valid",
+    "status": "officiel"
+  },
+  "acl_test": {
+    "Document Agent": {
+      "read": [
+        "memoire_persistante_validee"
+      ],
+      "write": []
+    },
+    "Planning & Course Agent": {
+      "read": [
+        "memoire_persistante_validee"
+      ],
+      "write": [
+        "etat_partage"
+      ]
+    },
+    "Classroom Sensor Agent": {
+      "read": [
+        "etat_partage"
+      ],
+      "write": [
+        "etat_partage"
+      ]
+    },
+    "test_acces_non_autorise": {
+      "agent": "Classroom Sensor Agent",
+      "target": "mem_test_001 (memoire_persistante_validee)",
+      "result": "ACCESS_DENIED (lecture refusée)"
+    }
+  }
+}

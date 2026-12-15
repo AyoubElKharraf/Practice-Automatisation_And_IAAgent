@@ -1,0 +1,43 @@
+{
+  "section": "2.8 - Feedback, correction, expiration et suppression (données de test)",
+  "operations": [
+    {
+      "op": "feedback_positif",
+      "target": "reponse_volume_49h",
+      "rating": "+1",
+      "comment": "Exact et sourcé"
+    },
+    {
+      "op": "feedback_negatif",
+      "target": "reponse_test_erronee",
+      "rating": "-1",
+      "comment": "Source manquante"
+    },
+    {
+      "op": "correction_memoire",
+      "memory_id": "mem_test_002",
+      "old_version": {
+        "value": "Deep Learning 12h",
+        "status": "archived_history"
+      },
+      "new_version": {
+        "value": "Deep Learning 15h",
+        "status": "active"
+      }
+    },
+    {
+      "op": "expiration_planning_provisoire",
+      "doc": "planning_provisoire_ocr_annexe_a.txt",
+      "status_before": "provisoire",
+      "status_after": "EXPIRED (remplacé par version de test v1.1)"
+    },
+    {
+      "op": "suppression_memoire_test",
+      "deleted_id": "mem_test_001",
+      "verification_nouvelle_recherche": {
+        "results_found": 0,
+        "status": "ABSENT_CONFIRMED"
+      }
+    }
+  ]
+}

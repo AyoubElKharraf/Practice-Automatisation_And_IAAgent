@@ -1,0 +1,27 @@
+{
+  "section": "3.8 - Observabilité (logs et traces filtrées par task_id, sans secrets)",
+  "secrets_present": false,
+  "pii_present": false,
+  "filtered_task_id": "task_ocr_001",
+  "trace_chain": [
+    {
+      "task_id": "task_ocr_001",
+      "attempt": 1,
+      "status": "FAILED_TIMEOUT",
+      "latency_ms": 102,
+      "error": "Simulated OCR timeout"
+    },
+    {
+      "task_id": "task_ocr_001",
+      "attempt": 2,
+      "status": "RESUMED_OK",
+      "latency_ms": 48,
+      "checkpoint": "chk_tp10_collecte_001"
+    }
+  ],
+  "metrics_summary": {
+    "total_tool_calls": 6,
+    "retries": 1,
+    "errors": 0
+  }
+}

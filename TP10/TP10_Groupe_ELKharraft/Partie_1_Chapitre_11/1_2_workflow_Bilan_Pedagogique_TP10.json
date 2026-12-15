@@ -1,0 +1,104 @@
+{
+  "workflow_name": "Bilan_Pedagogique_TP10",
+  "version": "1.0",
+  "framework": "LangGraph (TP9 continuity)",
+  "nodes": [
+    {
+      "id": "receive_request",
+      "type": "input",
+      "label": "Réception de la demande"
+    },
+    {
+      "id": "check_rights_inputs",
+      "type": "guard",
+      "label": "Vérification droits & entrées"
+    },
+    {
+      "id": "doc_agent",
+      "type": "worker_parallel",
+      "label": "Document Agent (TP7)"
+    },
+    {
+      "id": "planning_agent",
+      "type": "worker_parallel",
+      "label": "Planning & Course Agent (TP8)"
+    },
+    {
+      "id": "ocr_agent",
+      "type": "worker_parallel",
+      "label": "Multimodal / OCR Agent"
+    },
+    {
+      "id": "join_barrier",
+      "type": "synchronization",
+      "label": "Fusion / Synchronisation (3 branches)"
+    },
+    {
+      "id": "validation_agent",
+      "type": "validator",
+      "label": "Validation Agent"
+    },
+    {
+      "id": "human_approval",
+      "type": "hitl_gate",
+      "label": "WAITING_APPROVAL (Validation humaine)"
+    },
+    {
+      "id": "reporter_agent",
+      "type": "reporter",
+      "label": "Reporter Agent (Brouillon bilan)"
+    },
+    {
+      "id": "end",
+      "type": "terminal",
+      "condition": "all_required_validated == True"
+    }
+  ],
+  "edges": [
+    {
+      "from": "receive_request",
+      "to": "check_rights_inputs"
+    },
+    {
+      "from": "check_rights_inputs",
+      "to": [
+        "doc_agent",
+        "planning_agent",
+        "ocr_agent"
+      ],
+      "mode": "parallel"
+    },
+    {
+      "from": [
+        "doc_agent",
+        "planning_agent",
+        "ocr_agent"
+      ],
+      "to": "join_barrier",
+      "mode": "fan_in"
+    },
+    {
+      "from": "join_barrier",
+      "to": "validation_agent"
+    },
+    {
+      "from": "validation_agent",
+      "to": "human_approval",
+      "condition": "divergence_or_sensitive_action"
+    },
+    {
+      "from": "validation_agent",
+      "to": "reporter_agent",
+      "condition": "validated_no_blocking_conflict"
+    },
+    {
+      "from": "human_approval",
+      "to": "reporter_agent",
+      "condition": "human_approved == True"
+    },
+    {
+      "from": "reporter_agent",
+      "to": "end"
+    }
+  ]
+}

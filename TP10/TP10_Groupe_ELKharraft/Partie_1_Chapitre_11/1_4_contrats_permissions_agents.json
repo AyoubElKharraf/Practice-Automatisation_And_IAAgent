@@ -1,0 +1,91 @@
+{
+  "agents": [
+    {
+      "agent": "Supervisor Agent",
+      "permissions": [
+        "plan",
+        "assign",
+        "monitor",
+        "consolidate"
+      ],
+      "interdictions": [
+        "general_admin_access",
+        "modify_official_schedule"
+      ],
+      "tools": [
+        "communication_bus",
+        "shared_state"
+      ]
+    },
+    {
+      "agent": "Document Agent",
+      "permissions": [
+        "read_authorized_docs",
+        "return_citations"
+      ],
+      "interdictions": [
+        "write_docs",
+        "modify_schedule"
+      ],
+      "tools": [
+        "DocumentStore.search"
+      ]
+    },
+    {
+      "agent": "Planning & Course Agent",
+      "permissions": [
+        "search_courses",
+        "calculate_hours",
+        "check_schedule"
+      ],
+      "interdictions": [
+        "modify_official_schedule"
+      ],
+      "tools": [
+        "Course_Search",
+        "Calculator",
+        "Schedule_Checker"
+      ]
+    },
+    {
+      "agent": "Multimodal / OCR Agent",
+      "permissions": [
+        "read_image",
+        "extract_structured_fields"
+      ],
+      "interdictions": [
+        "invent_illegible_values",
+        "modify_official_schedule"
+      ],
+      "tools": [
+        "Tesseract/Pillow_OCR"
+      ],
+      "regle_incertitude": "valeurs incertaines signalées comme inconnues"
+    },
+    {
+      "agent": "Validation Agent",
+      "permissions": [
+        "compare_sources",
+        "block_unresolved_contradictions"
+      ],
+      "interdictions": [
+        "auto_overwrite_official_data"
+      ],
+      "tools": [
+        "read_only_comparator"
+      ]
+    },
+    {
+      "agent": "Reporter Agent",
+      "permissions": [
+        "generate_draft_markdown_report"
+      ],
+      "interdictions": [
+        "send_external_notification_directly"
+      ],
+      "tools": [
+        "Report_Generator (draft_only)"
+      ]
+    }
+  ]
+}

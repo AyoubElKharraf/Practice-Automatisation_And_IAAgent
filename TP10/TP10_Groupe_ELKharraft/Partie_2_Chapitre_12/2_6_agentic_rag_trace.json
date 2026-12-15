@@ -1,0 +1,39 @@
+{
+  "section": "2.6 - Agentic RAG (reformulation, suffisance des preuves, max 2 itérations)",
+  "max_extra_iterations": 2,
+  "executions": [
+    {
+      "query": "Quel est le problème du début de semaine pour les cours IA ?",
+      "iteration_0": {
+        "query": "problème début de semaine cours IA",
+        "results": 0,
+        "sufficient": false
+      },
+      "iteration_1": {
+        "reformulated_query": "conflit lundi AI Agentic Machine Learning",
+        "results": 2,
+        "sufficient": true
+      },
+      "stop_reason": "Preuves suffisantes trouvées (conflit Monday 10h-12h entre AI Agentic et Machine Learning)."
+    },
+    {
+      "query": "Quelle est la date exacte de la remise des diplômes 2027 ?",
+      "iteration_0": {
+        "query": "date remise diplômes 2027",
+        "results": 0,
+        "sufficient": false
+      },
+      "iteration_1": {
+        "reformulated_query": "cérémonie graduation Master IADS 2027",
+        "results": 0,
+        "sufficient": false
+      },
+      "iteration_2": {
+        "reformulated_query": "calendrier officiel diplômes",
+        "results": 0,
+        "sufficient": false
+      },
+      "stop_reason": "Limite de 2 itérations supplémentaires atteinte sans source fiable -> abstention."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "section": "3.4 - Simulation MARL (3 agents : AI Agentic, Machine Learning, Deep Learning)",
+  "paradigm": "CTDE (Centralized Training, Decentralized Execution)",
+  "proposed_conflict_free_slots": {
+    "AI Agentic": "Monday 9h-12h",
+    "Machine Learning": "Monday 14h-16h",
+    "Deep Learning": "Tuesday 14h-17h"
+  },
+  "algorithms_compared": [
+    "IQL",
+    "MADDPG",
+    "MAPPO"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "section": "2.7 - Knowledge Graph (entités, relations, provenance, non-fusion)",
+  "entities": [
+    "AI Agentic",
+    "Machine Learning",
+    "Deep Learning",
+    "Master IADS",
+    "Lundi",
+    "Mardi"
+  ],
+  "relations": [
+    {
+      "subject": "AI Agentic",
+      "predicate": "PART_OF",
+      "object": "Master IADS",
+      "provenance": "TP8_officiel"
+    },
+    {
+      "subject": "Machine Learning",
+      "predicate": "PART_OF",
+      "object": "Master IADS",
+      "provenance": "TP8_officiel"
+    },
+    {
+      "subject": "Deep Learning",
+      "predicate": "PART_OF",
+      "object": "Master IADS",
+      "provenance": "TP8_officiel"
+    },
+    {
+      "subject": "AI Agentic",
+      "predicate": "SCHEDULED_ON",
+      "object": "Lundi (9h-12h)",
+      "provenance": "TP8_officiel"
+    },
+    {
+      "subject": "Machine Learning",
+      "predicate": "SCHEDULED_ON",
+      "object": "Lundi (10h-12h)",
+      "provenance": "TP8_officiel",
+      "conflict": true
+    },
+    {
+      "subject": "Machine Learning",
+      "predicate": "SCHEDULED_ON_PROVISIONAL",
+      "object": "Lundi (14h-16h)",
+      "provenance": "Annexe_A_OCR_provisoire",
+      "conflict": true
+    },
+    {
+      "subject": "Deep Learning",
+      "predicate": "SCHEDULED_ON",
+      "object": "Mardi (14h-17h)",
+      "provenance": "TP8_officiel"
+    }
+  ],
+  "regle_non_fusion": "Les relations SCHEDULED_ON (TP8_officiel) et SCHEDULED_ON_PROVISIONAL (Annexe_A_OCR) sont conservées séparément avec leur provenance."
+}

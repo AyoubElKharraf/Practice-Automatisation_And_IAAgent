@@ -1,0 +1,26 @@
+{
+  "section": "1.7 - Connexion outil externe et test MCP",
+  "mcp_server": "tp8-tools-mcp",
+  "registered_tools": [
+    "Schedule_Checker",
+    "Course_Search"
+  ],
+  "authorized_call": {
+    "agent": "Planning & Course Agent",
+    "tool": "Schedule_Checker",
+    "params": {
+      "day": "Monday"
+    },
+    "status": "ALLOWED",
+    "result_summary": "1 conflit détecté : AI Agentic (9h-12h) et Machine Learning (10h-12h)"
+  },
+  "unauthorized_call": {
+    "agent": "Document Agent",
+    "tool": "Schedule_Checker",
+    "params": {
+      "day": "Monday"
+    },
+    "status": "DENIED",
+    "reason": "Permission refusée : Document Agent n'est pas autorisé à appeler Schedule_Checker"
+  }
+}
